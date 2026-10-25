@@ -49,9 +49,15 @@ class Legacy_Migration {
 		if ( '' === $current['secret_key'] && $secret ) {
 			$updates['secret_key'] = (string) $secret;
 		}
-		$cdn = (string) get_option( 'uploadcare_cdn_base', '' );
-		if ( '' === $current['cdn_base'] && '' !== $cdn && 'ucarecdn.com' !== $cdn ) {
-			$updates['cdn_base'] = $cdn;
+		// Keep serving from exactly the host v3 used, so no image URL changes on upgrade.
+		$cdn = trim( (string) get_option( 'uploadcare_cdn_base', '' ) );
+		$cdn = '' !== $cdn ? $cdn : 'ucarecdn.com';
+		if ( '' === $current['cdn_base'] && '' === $current['cdn_host_detected'] ) {
+			if ( 'ucarecdn.com' === $cdn ) {
+				$updates['cdn_host_detected'] = CDN_URL::DEFAULT_HOST;
+			} else {
+				$updates['cdn_base'] = ( preg_match( '#^https?://#', $cdn ) ? '' : 'https://' ) . $cdn;
+			}
 		}
 		$tabs = get_option( 'uploadcare_source_tabs' );
 		if ( is_array( $tabs ) && $tabs ) {
@@ -148,8 +154,15 @@ class Legacy_Migration {
 		$has_local = false;
 
 		if ( preg_match( '#^https?://#', $attached ) ) {
-			// v3 stored an absolute URL; normalize to our virtual path convention.
-			update_post_meta( $id, '_wp_attached_file', 'uploadcare/' . $uuid . '/' . sanitize_file_name( $filename ) );
+			// v3 stored an absolute URL. Its "transfer to Uploadcare" kept the original file on disk,
+			// so point back to it when it still exists; otherwise use our virtual path convention.
+			$local = self::original_local_file( $id );
+			if ( '' !== $local ) {
+				update_post_meta( $id, '_wp_attached_file', $local );
+				$has_local = true;
+			} else {
+				update_post_meta( $id, '_wp_attached_file', 'uploadcare/' . $uuid . '/' . sanitize_file_name( $filename ) );
+			}
 		} else {
 			$file      = get_attached_file( $id, true );
 			$has_local = $file && file_exists( $file );
@@ -183,6 +196,28 @@ class Legacy_Migration {
 	}
 
 	/**
+	 * Relative path of the attachment's original upload, if v3 left it on disk.
+	 * The guid keeps the URL the file was first uploaded to.
+	 *
+	 * @param int $id Attachment ID.
+	 * @return string Path relative to the uploads folder, or ''.
+	 */
+	public static function original_local_file( $id ) {
+		$guid    = (string) get_post_field( 'guid', $id );
+		$uploads = wp_get_upload_dir();
+		$base    = set_url_scheme( $uploads['baseurl'], 'http' );
+		$url     = set_url_scheme( $guid, 'http' );
+		if ( '' === $guid || 0 !== strpos( $url, trailingslashit( $base ) ) ) {
+			return '';
+		}
+		$relative = ltrim( rawurldecode( substr( $url, strlen( $base ) ) ), '/' );
+		if ( '' === $relative || false !== strpos( $relative, '..' ) ) {
+			return '';
+		}
+		return is_file( trailingslashit( $uploads['basedir'] ) . $relative ) ? $relative : '';
+	}
+
+	/**
 	 * Until migrated, answer reads of _uploadcare_uuid from the legacy key.
 	 *
 	 * @param mixed  $value    Short-circuit.
@@ -192,8 +227,11 @@ class Legacy_Migration {
 	 * @return mixed
 	 */
 	public function fallback_uuid_meta( $value, $post_id, $meta_key, $single ) {
-		if ( Attachments::META_UUID !== $meta_key || null !== $value || 'done' === get_option( self::DONE_OPTION ) || 'n/a' === get_option( self::DONE_OPTION ) ) {
+		if ( ! in_array( $meta_key, array( Attachments::META_UUID, Attachments::META_OPS ), true ) || null !== $value || 'done' === get_option( self::DONE_OPTION ) || 'n/a' === get_option( self::DONE_OPTION ) ) {
 			return $value;
+		}
+		if ( Attachments::META_OPS === $meta_key ) {
+			return $this->fallback_ops_meta( $value, $post_id, $single );
 		}
 		remove_filter( 'get_post_metadata', array( $this, 'fallback_uuid_meta' ), 10 );
 		$current = get_post_meta( $post_id, Attachments::META_UUID, true );
@@ -204,5 +242,26 @@ class Legacy_Migration {
 			return $single ? $legacy : array( $legacy );
 		}
 		return $value;
+	}
+
+	/**
+	 * Until migrated, answer reads of _uploadcare_ops from v3's uploadcare_url_modifiers, so crops made
+	 * in v3's image editor keep showing even if the background migration hasn't run (or WP-Cron is off).
+	 *
+	 * @param mixed $value   Short-circuit.
+	 * @param int   $post_id Post.
+	 * @param bool  $single  Single.
+	 * @return mixed
+	 */
+	private function fallback_ops_meta( $value, $post_id, $single ) {
+		remove_filter( 'get_post_metadata', array( $this, 'fallback_uuid_meta' ), 10 );
+		$migrated = '' !== (string) get_post_meta( $post_id, Attachments::META_SOURCE, true );
+		$legacy   = $migrated ? '' : (string) get_post_meta( $post_id, 'uploadcare_url_modifiers', true );
+		add_filter( 'get_post_metadata', array( $this, 'fallback_uuid_meta' ), 10, 4 );
+		$ops = Blocks::without_bare_preview( $legacy );
+		if ( '' === $ops ) {
+			return $value;
+		}
+		return $single ? $ops : array( $ops );
 	}
 }
