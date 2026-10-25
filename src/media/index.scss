@@ -1,0 +1,85 @@
+.uploadcare-modal-tab {
+	position: absolute;
+	inset: 0;
+	overflow: auto;
+	padding: 24px;
+	box-sizing: border-box;
+
+	.uploadcare-tab {
+		max-width: 900px;
+		margin: 0 auto;
+	}
+
+	.uploadcare-tab__status {
+		margin-top: 12px;
+		color: #50575e;
+		min-height: 1.5em;
+	}
+
+	uc-file-uploader-inline {
+		display: block;
+		min-height: 420px;
+	}
+}
+
+// Mirror core's .page-title-action ("Add Media File"); that class can't be reused because grid mode binds it to the core uploader.
+.wrap .button.uploadcare-page-title-action,
+.wrap .button.uploadcare-page-title-action:active {
+	display: inline-block;
+	position: relative;
+	top: -3px;
+	box-sizing: border-box;
+	height: 32px;
+	min-height: 32px;
+	margin: 0 0 0 4px;
+	padding: 0 12px;
+	border: 1px solid var(--wp-admin-theme-color, #2271b1);
+	border-radius: 2px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--wp-admin-theme-color, #2271b1);
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 30px;
+	text-decoration: none;
+	text-shadow: none;
+	white-space: nowrap;
+	vertical-align: baseline;
+	cursor: pointer;
+}
+
+.wrap .button.uploadcare-page-title-action:hover {
+	border-color: var(--wp-admin-theme-color-darker-20, #0a4b78);
+	background: transparent;
+	color: var(--wp-admin-theme-color-darker-20, #0a4b78);
+}
+
+.wrap .button.uploadcare-page-title-action:focus {
+	border-color: var(--wp-admin-theme-color, #3582c4);
+	box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #3582c4);
+	outline: 2px solid transparent;
+}
+
+.wrap .button.uploadcare-page-title-action:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.media-toolbar-secondary .uploadcare-status-filter {
+	margin-left: 0;
+}
+
+.column-uploadcare {
+	width: 140px;
+}
+
+.compat-field-uploadcare_info .uploadcare-cdn-url {
+	font-family: monospace;
+	font-size: 11px;
+}
+
+// WP's media-views.css sets `.media-modal * { box-sizing: content-box }`, which breaks the uploader's layout.
+.media-modal .uploadcare-modal-tab,
+.media-modal .uploadcare-modal-tab * {
+	box-sizing: border-box;
+}
