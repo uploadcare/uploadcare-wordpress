@@ -7,12 +7,14 @@
 	<exclude-pattern>*/build/*</exclude-pattern>
 	<exclude-pattern>*/assets/vendor/*</exclude-pattern>
 	<exclude-pattern>*/.dev/*</exclude-pattern>
+	<!-- Tests follow PHPUnit conventions and are not shipped. -->
+	<exclude-pattern>*/tests/*</exclude-pattern>
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>
 	<arg name="colors"/>
 	<arg name="parallel" value="8"/>
 	<arg name="basepath" value="./"/>
-	<config name="minimum_wp_version" value="6.2"/>
+	<config name="minimum_wp_version" value="6.4"/>
 	<config name="testVersion" value="7.4-"/>
 	<rule ref="WordPress">
 		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>

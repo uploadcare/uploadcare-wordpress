@@ -5,3 +5,6 @@
 *.zip
 .phpcs.cache
 .DS_Store
+/.dev/cache/
+/dist/
+/.phpunit.result.cache

@@ -20,3 +20,7 @@
 *.zip
 /.DS_Store
 /.claude
+/phpunit.xml.dist
+/phpunit-unit.xml.dist
+/dist
+/.phpunit.result.cache

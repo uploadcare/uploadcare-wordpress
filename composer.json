@@ -1,28 +1,41 @@
 {
-  "name": "uploadcare/uploadcare-wordpress",
-  "description": "Uploadcare for WordPress",
-  "type": "wordpress-plugin",
-  "license": "GPL-2.0-or-later",
-  "require": {
-    "php": ">=7.4"
-  },
-  "require-dev": {
-    "wp-coding-standards/wpcs": "^3.1",
-    "phpcompatibility/phpcompatibility-wp": "^2.1",
-    "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-    "szepeviktor/phpstan-wordpress": "^2.0",
-    "phpstan/phpstan": "^2.0",
-    "php-stubs/wp-cli-stubs": "^2.11"
-  },
-  "config": {
-    "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true
+    "name": "uploadcare/uploadcare-wordpress",
+    "description": "Uploadcare for WordPress",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4"
     },
-    "sort-packages": true
-  },
-  "scripts": {
-    "lint": "phpcs",
-    "lint:fix": "phpcbf",
-    "analyse": "phpstan analyse --memory-limit=1G"
-  }
+    "require-dev": {
+        "brain/monkey": "^2.6",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+        "php-stubs/wp-cli-stubs": "^2.11",
+        "phpcompatibility/phpcompatibility-wp": "^2.1",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^9.6",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "wp-coding-standards/wpcs": "^3.1",
+        "wp-phpunit/wp-phpunit": "^7.1",
+        "yoast/phpunit-polyfills": "^2.0"
+    },
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        },
+        "sort-packages": true,
+        "platform": {
+            "php": "7.4.33"
+        }
+    },
+    "scripts": {
+        "lint": "phpcs",
+        "lint:fix": "phpcbf",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "test:unit": "phpunit -c phpunit-unit.xml.dist",
+        "test:integration": "phpunit -c phpunit.xml.dist",
+        "test": [
+            "@test:unit",
+            "@test:integration"
+        ]
+    }
 }
