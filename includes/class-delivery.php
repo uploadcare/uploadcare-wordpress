@@ -36,9 +36,23 @@ class Delivery {
 	const MAX_LIKE_LOOKUPS = 10;
 
 	/**
-	 * Largest width or height the CDN resizes to; preview, resize and scale_crop return 400 above it.
+	 * Largest width or height the CDN resizes to: preview, resize and scale_crop return 400 above it.
+	 * Explicit JPEG output allows up to CDN_MAX_DIMENSION_JPEG; every other output, including
+	 * format/auto (AVIF/WebP), stops at 3000.
 	 */
-	const CDN_MAX_DIMENSION = 5000;
+	const CDN_MAX_DIMENSION = 3000;
+
+	/** Size limit when the output format is explicitly JPEG. */
+	const CDN_MAX_DIMENSION_JPEG = 5000;
+
+	/**
+	 * The CDN size limit for the configured output format.
+	 *
+	 * @return int
+	 */
+	public static function cdn_max_dimension() {
+		return 'jpeg' === Settings::get( 'delivery_format' ) ? self::CDN_MAX_DIMENSION_JPEG : self::CDN_MAX_DIMENSION;
+	}
 
 	/** @var array<int,string> Temporary extra ops per attachment (e.g. block-level transformations). */
 	private $extra_ops = array();
@@ -161,7 +175,7 @@ class Delivery {
 	public function full_dimensions( $attachment_id ) {
 		list( $w, $h ) = $this->original_dimensions( $attachment_id );
 		if ( $w && $h && $this->is_transformable_image( $attachment_id ) ) {
-			list( $w, $h ) = wp_constrain_dimensions( $w, $h, $this->max_width(), self::CDN_MAX_DIMENSION );
+			list( $w, $h ) = wp_constrain_dimensions( $w, $h, $this->max_width(), self::cdn_max_dimension() );
 		}
 		return array( (int) $w, (int) $h );
 	}
@@ -169,7 +183,7 @@ class Delivery {
 	/** @return int Max width setting, within the CDN's size limit. */
 	private function max_width() {
 		$max = (int) Settings::get( 'delivery_max_width' );
-		return $max > 0 ? min( $max, self::CDN_MAX_DIMENSION ) : self::CDN_MAX_DIMENSION;
+		return $max > 0 ? min( $max, self::cdn_max_dimension() ) : self::cdn_max_dimension();
 	}
 
 	/**
@@ -180,10 +194,11 @@ class Delivery {
 	 * @return array{0:int,1:int}
 	 */
 	private static function within_cdn_limit( $w, $h ) {
-		if ( $w <= self::CDN_MAX_DIMENSION && $h <= self::CDN_MAX_DIMENSION ) {
+		$limit = self::cdn_max_dimension();
+		if ( $w <= $limit && $h <= $limit ) {
 			return array( $w, $h );
 		}
-		$ratio = min( self::CDN_MAX_DIMENSION / max( 1, $w ), self::CDN_MAX_DIMENSION / max( 1, $h ) );
+		$ratio = min( $limit / max( 1, $w ), $limit / max( 1, $h ) );
 		return array( max( 1, (int) floor( $w * $ratio ) ), max( 1, (int) floor( $h * $ratio ) ) );
 	}
 
@@ -306,7 +321,7 @@ class Delivery {
 	public function apply_global_ops( CDN_URL $cdn, $attachment_id, $has_core_op ) {
 		if ( ! $has_core_op ) {
 			// Caps the width only; the height is the CDN's limit, so tall images keep their size.
-			$cdn->preview( $this->max_width(), self::CDN_MAX_DIMENSION );
+			$cdn->preview( $this->max_width(), self::cdn_max_dimension() );
 		}
 		$format = Settings::get( 'delivery_format' );
 		if ( 'preserve' !== $format ) {

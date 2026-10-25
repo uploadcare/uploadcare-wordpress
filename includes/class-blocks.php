@@ -283,7 +283,8 @@ class Blocks {
 			if ( $width && $height && '' !== $crop ) {
 				$cdn->scale_crop( $width, $height, $crop );
 			} elseif ( $width || $height ) {
-				$cdn->preview( $width ? $width : 5000, $height ? $height : 5000 );
+				// This path always uses format/auto, whose size limit is CDN_MAX_DIMENSION.
+				$cdn->preview( min( $width ? $width : Delivery::CDN_MAX_DIMENSION, Delivery::CDN_MAX_DIMENSION ), min( $height ? $height : Delivery::CDN_MAX_DIMENSION, Delivery::CDN_MAX_DIMENSION ) );
 			} else {
 				$cdn->preview( min( (int) Settings::get( 'delivery_max_width' ), Delivery::CDN_MAX_DIMENSION ), Delivery::CDN_MAX_DIMENSION );
 			}
