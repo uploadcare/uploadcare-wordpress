@@ -1,0 +1,96 @@
+.uploadcare-browse {
+	&__header {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 12px 0 4px;
+	}
+
+	&__toolbar {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		flex-wrap: wrap;
+		margin: 16px 0;
+	}
+
+	&__grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+		gap: 16px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__item {
+		background: #fff;
+		border: 2px solid #e0e0e0;
+		border-radius: 4px;
+		overflow: hidden;
+		margin: 0;
+
+		&.is-selected {
+			border-color: var(--wp-admin-theme-color, #2271b1);
+		}
+
+		&.is-imported {
+			opacity: 0.75;
+		}
+	}
+
+	&__thumb {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		aspect-ratio: 1;
+		padding: 0;
+		border: 0;
+		background: repeating-conic-gradient(#f3f3f3 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+		cursor: pointer;
+
+		img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		&:disabled {
+			cursor: default;
+		}
+	}
+
+	&__ext {
+		font-size: 18px;
+		font-weight: 600;
+		color: #757575;
+	}
+
+	&__meta {
+		padding: 8px 10px;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		font-size: 12px;
+
+		.components-checkbox-control__label {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			max-width: 120px;
+			display: inline-block;
+			vertical-align: middle;
+		}
+	}
+
+	&__name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	&__size {
+		color: #757575;
+	}
+}
