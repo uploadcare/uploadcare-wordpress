@@ -84,7 +84,6 @@ final class Plugin {
 			\WP_CLI::add_command( 'uploadcare', __NAMESPACE__ . '\\CLI' );
 		}
 
-		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'plugins_loaded', array( $this, 'maybe_upgrade' ) );
 
 		foreach ( $this->services as $service ) {
@@ -109,11 +108,6 @@ final class Plugin {
 	 */
 	public function get( $id ) {
 		return isset( $this->services[ $id ] ) ? $this->services[ $id ] : null;
-	}
-
-	/** Load translations. */
-	public function load_textdomain() {
-		load_plugin_textdomain( 'uploadcare', false, dirname( UPLOADCARE_BASENAME ) . '/languages' );
 	}
 
 	/** Run version-based upgrade routines. */

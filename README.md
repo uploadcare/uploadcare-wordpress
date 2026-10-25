@@ -6,7 +6,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design, data model, URL
 
 ## Requirements
 
-* WordPress 6.2+ (tested on 7.1.3), PHP 7.4+
+* WordPress 6.4+ (tested on 7.1.3), PHP 7.4+
 * Node 22+ and Composer for development
 
 ## Development

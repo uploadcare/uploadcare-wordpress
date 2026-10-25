@@ -4,7 +4,7 @@
  * Plugin URI:        https://uploadcare.com/docs/integrations/wordpress/
  * Description:       Modern file uploader, media library sync and image CDN with on-the-fly optimization and transformations, powered by Uploadcare.
  * Version:           4.0.0
- * Requires at least: 6.2
+ * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Uploadcare
  * Author URI:        https://uploadcare.com

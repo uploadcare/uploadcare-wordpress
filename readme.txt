@@ -1,7 +1,7 @@
 === Uploadcare ===
 Contributors: uploadcare
 Tags: image cdn, image optimization, file uploader, webp, avif
-Requires at least: 6.2
+Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 4.0.0

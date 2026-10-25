@@ -53,11 +53,10 @@ class Sync {
 			return;
 		}
 		global $wpdb;
-		$table   = self::table();
 		$charset = $wpdb->get_charset_collate();
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		dbDelta(
-			"CREATE TABLE {$table} (
+			"CREATE TABLE {$wpdb->prefix}uploadcare_queue (
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				attachment_id bigint(20) unsigned NOT NULL,
 				action varchar(20) NOT NULL DEFAULT 'push',
@@ -102,9 +101,8 @@ class Sync {
 	public static function queue( array $ids, $reason = 'bulk', $action = 'push' ) {
 		global $wpdb;
 		self::ensure_table();
-		$table = self::table();
-		$now   = current_time( 'mysql', true );
-		$n     = 0;
+		$now = current_time( 'mysql', true );
+		$n   = 0;
 		foreach ( array_unique( array_map( 'absint', $ids ) ) as $id ) {
 			if ( ! $id ) {
 				continue;
@@ -112,7 +110,7 @@ class Sync {
 			// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is internal.
 			$ok = $wpdb->query(
 				$wpdb->prepare(
-					"INSERT INTO {$table} (attachment_id, action, status, attempts, reason, created_at, updated_at) VALUES (%d, %s, 'pending', 0, %s, %s, %s)
+					"INSERT INTO {$wpdb->prefix}uploadcare_queue (attachment_id, action, status, attempts, reason, created_at, updated_at) VALUES (%d, %s, 'pending', 0, %s, %s, %s)
 					ON DUPLICATE KEY UPDATE status = IF(status = 'done', 'pending', IF(status = 'failed', 'pending', status)), attempts = IF(status = 'pending', attempts, 0), reason = VALUES(reason), updated_at = VALUES(updated_at)",
 					$id,
 					sanitize_key( $action ),
@@ -172,8 +170,7 @@ class Sync {
 	public static function queue_counts() {
 		global $wpdb;
 		self::ensure_table();
-		$table  = self::table();
-		$rows   = $wpdb->get_results( "SELECT status, COUNT(*) AS n FROM {$table} GROUP BY status", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$rows   = $wpdb->get_results( "SELECT status, COUNT(*) AS n FROM {$wpdb->prefix}uploadcare_queue GROUP BY status", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$counts = array(
 			'pending' => 0,
 			'running' => 0,
@@ -196,9 +193,8 @@ class Sync {
 	 */
 	public static function recent_failures( $limit = 20 ) {
 		global $wpdb;
-		$table = self::table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT attachment_id, error, updated_at FROM {$table} WHERE status = 'failed' ORDER BY updated_at DESC LIMIT %d", $limit ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT attachment_id, error, updated_at FROM {$wpdb->prefix}uploadcare_queue WHERE status = 'failed' ORDER BY updated_at DESC LIMIT %d", $limit ), ARRAY_A );
 		foreach ( (array) $rows as &$r ) {
 			$r['title'] = get_the_title( (int) $r['attachment_id'] );
 		}
@@ -208,23 +204,20 @@ class Sync {
 	/** Remove pending items (stop). */
 	public static function clear_pending() {
 		global $wpdb;
-		$table = self::table();
-		$wpdb->query( "DELETE FROM {$table} WHERE status IN ('pending','running')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}uploadcare_queue WHERE status IN ('pending','running')" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = '' WHERE meta_key = %s AND meta_value = 'pending'", Attachments::META_STATUS ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 
 	/** Retry failed items. */
 	public static function retry_failed() {
 		global $wpdb;
-		$table = self::table();
-		return (int) $wpdb->query( "UPDATE {$table} SET status = 'pending', attempts = 0, error = NULL WHERE status = 'failed'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (int) $wpdb->query( "UPDATE {$wpdb->prefix}uploadcare_queue SET status = 'pending', attempts = 0, error = NULL WHERE status = 'failed'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
 	/** Purge completed rows. */
 	public static function purge_done() {
 		global $wpdb;
-		$table = self::table();
-		$wpdb->query( "DELETE FROM {$table} WHERE status = 'done'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "DELETE FROM {$wpdb->prefix}uploadcare_queue WHERE status = 'done'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
 	// Worker.
@@ -268,11 +261,11 @@ class Sync {
 		$table = self::table();
 
 		// Requeue items stuck in "running" for over 10 minutes.
-		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET status = 'pending' WHERE status = 'running' AND updated_at < %s", gmdate( 'Y-m-d H:i:s', time() - 600 ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->prefix}uploadcare_queue SET status = 'pending' WHERE status = 'running' AND updated_at < %s", gmdate( 'Y-m-d H:i:s', time() - 600 ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		try {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE status = 'pending' ORDER BY id ASC LIMIT %d", max( 1, (int) $limit ) ), ARRAY_A );
+			$items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}uploadcare_queue WHERE status = 'pending' ORDER BY id ASC LIMIT %d", max( 1, (int) $limit ) ), ARRAY_A );
 			foreach ( (array) $items as $item ) {
 				if ( microtime( true ) - $start > $time_budget ) {
 					break;
