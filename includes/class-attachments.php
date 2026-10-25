@@ -710,6 +710,17 @@ class Attachments {
 	}
 
 	/**
+	 * Whether the Uploadcare image editor can edit this attachment (a raster image on the CDN).
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return bool
+	 */
+	public static function is_editable( $attachment_id ) {
+		$delivery = Plugin::instance()->get( 'delivery' );
+		return '' !== self::get_uuid( $attachment_id ) && $delivery && $delivery->is_transformable_image( $attachment_id );
+	}
+
+	/**
 	 * Load the admin helpers that metadata generation needs. REST requests, cron and webhooks
 	 * don't load them: wp_generate_attachment_metadata() lives in image.php, video and audio
 	 * metadata in media.php, and download_url() in file.php.
@@ -738,6 +749,7 @@ class Attachments {
 			'hasLocal'  => '0' !== (string) get_post_meta( $attachment->ID, self::META_LOCAL, true ),
 			'error'     => (string) get_post_meta( $attachment->ID, self::META_ERROR, true ),
 			'disabled'  => self::is_delivery_disabled( $attachment->ID ),
+			'editable'  => self::is_editable( $attachment->ID ),
 			'dashboard' => $uuid ? sprintf( 'https://app.uploadcare.com/projects/%s/files/%s/', rawurlencode( Settings::get( 'public_key' ) ), $uuid ) : '',
 		);
 		return $response;

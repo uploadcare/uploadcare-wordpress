@@ -575,7 +575,8 @@ class REST_Controller {
 				$res = true;
 				break;
 			case 'ops':
-				$ops = $this->sanitize_ops( (string) $r->get_param( 'ops' ) );
+				// The image editor ends its ops with a bare "preview"; delivery adds its own sizing.
+				$ops = Blocks::without_bare_preview( (string) $r->get_param( 'ops' ) );
 				if ( '' === $ops ) {
 					delete_post_meta( $id, Attachments::META_OPS );
 				} else {

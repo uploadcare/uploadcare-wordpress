@@ -57,18 +57,26 @@ class Delivery {
 	/** @var array<int,string> Temporary extra ops per attachment (e.g. block-level transformations). */
 	private $extra_ops = array();
 
+	/** @var array<int,string> Temporary replacement for an attachment's own ops (a block-level edit). */
+	private $base_ops = array();
+
 	/**
 	 * Run $callback with extra ops applied to an attachment's URLs.
 	 *
-	 * @param int      $attachment_id ID.
-	 * @param string   $ops           Ops.
-	 * @param callable $callback      Callback.
+	 * @param int         $attachment_id ID.
+	 * @param string      $ops           Ops added after the attachment's own ops.
+	 * @param callable    $callback      Callback.
+	 * @param string|null $base_ops      When set, replaces the attachment's own ops (a block-level edit).
 	 * @return mixed
 	 */
-	public function with_ops( $attachment_id, $ops, $callback ) {
+	public function with_ops( $attachment_id, $ops, $callback, $base_ops = null ) {
 		$attachment_id                     = (int) $attachment_id;
 		$prev                              = isset( $this->extra_ops[ $attachment_id ] ) ? $this->extra_ops[ $attachment_id ] : null;
+		$prev_base                         = isset( $this->base_ops[ $attachment_id ] ) ? $this->base_ops[ $attachment_id ] : null;
 		$this->extra_ops[ $attachment_id ] = (string) $ops;
+		if ( null !== $base_ops ) {
+			$this->base_ops[ $attachment_id ] = (string) $base_ops;
+		}
 		try {
 			return call_user_func( $callback );
 		} finally {
@@ -77,7 +85,23 @@ class Delivery {
 			} else {
 				$this->extra_ops[ $attachment_id ] = $prev;
 			}
+			if ( null === $prev_base ) {
+				unset( $this->base_ops[ $attachment_id ] );
+			} else {
+				$this->base_ops[ $attachment_id ] = $prev_base;
+			}
 		}
+	}
+
+	/**
+	 * The attachment's own ops, or the block-level edit that replaces them while rendering.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return string
+	 */
+	private function attachment_ops( $attachment_id ) {
+		$attachment_id = (int) $attachment_id;
+		return isset( $this->base_ops[ $attachment_id ] ) ? $this->base_ops[ $attachment_id ] : Attachments::get_ops( $attachment_id );
 	}
 
 	/** Hooks. */
@@ -159,7 +183,7 @@ class Delivery {
 		if ( ! $w || ! $h ) {
 			return array( $w, $h );
 		}
-		$ops = Attachments::get_ops( $attachment_id );
+		$ops = $this->attachment_ops( $attachment_id );
 		if ( ! empty( $this->extra_ops[ (int) $attachment_id ] ) ) {
 			$ops .= '/-/' . $this->extra_ops[ (int) $attachment_id ];
 		}
@@ -300,7 +324,7 @@ class Delivery {
 			return null;
 		}
 		$cdn = CDN_URL::for( $uuid, Settings::cdn_base() );
-		$ops = Attachments::get_ops( $attachment_id );
+		$ops = $this->attachment_ops( $attachment_id );
 		if ( '' !== $ops ) {
 			$cdn->raw( $ops );
 		}

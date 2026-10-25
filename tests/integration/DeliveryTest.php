@@ -160,4 +160,30 @@ class DeliveryTest extends Test_Case {
 		// 1600px wide: the 2048 size would only repeat the full image.
 		$this->assertArrayNotHasKey( '2048x2048', $sizes );
 	}
+
+	public function test_block_edit_replaces_the_media_library_edit_for_that_block_only() {
+		$id = $this->make_linked_image();
+		update_post_meta( $id, Attachments::META_OPS, 'crop/1:1/center' );
+		$block = static function ( $attrs ) use ( $id ) {
+			$json = wp_json_encode( array_merge( array( 'id' => $id, 'sizeSlug' => 'large' ), $attrs ) );
+			return do_blocks( '<!-- wp:image ' . $json . ' --><figure class="wp-block-image size-large"><img src="x.jpg" class="wp-image-' . $id . '"/></figure><!-- /wp:image -->' );
+		};
+
+		// No block edit: the Media Library edit applies.
+		$this->assertStringContainsString( '/-/crop/1:1/center/', $block( array() ) );
+
+		// A block edit replaces it, and panel transformations still stack on top.
+		$out = $block( array( 'uploadcareEditOps' => 'enhance/50/-/preview', 'uploadcareOps' => 'grayscale' ) );
+		$this->assertStringContainsString( '/-/enhance/50/-/grayscale/', $out );
+		$this->assertStringNotContainsString( 'crop/1:1', $out );
+		$this->assertStringNotContainsString( '/-/preview/-/', $out );
+
+		// "original" means every edit was undone in this block.
+		$out = $block( array( 'uploadcareEditOps' => 'original' ) );
+		$this->assertStringNotContainsString( 'crop/1:1', $out );
+		$this->assertStringNotContainsString( 'original', $out );
+
+		// Other uses of the image keep the Media Library edit.
+		$this->assertStringContainsString( '/-/crop/1:1/center/', wp_get_attachment_image_src( $id, 'large' )[0] );
+	}
 }

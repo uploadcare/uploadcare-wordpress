@@ -351,7 +351,14 @@ class Media_Library {
 		$html  .= $local ? esc_html__( 'Local copy kept', 'uploadcare' ) : esc_html__( 'Uploadcare only', 'uploadcare' );
 		$html  .= '</p><p><input type="text" readonly class="widefat uploadcare-cdn-url" value="' . esc_attr( $cdn ) . '" onclick="this.select()" /></p>';
 		$html  .= '<p><code>' . esc_html( $uuid ) . '</code> · <a href="' . esc_url( sprintf( 'https://app.uploadcare.com/projects/%s/files/%s/', rawurlencode( (string) Settings::get( 'public_key' ) ), $uuid ) ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Open in Uploadcare', 'uploadcare' ) . '</a></p>';
-		$html  .= '</div>';
+		if ( Attachments::is_editable( $post->ID ) ) {
+			$ops   = Attachments::get_ops( $post->ID );
+			$html .= '<p class="uploadcare-edit-actions" data-id="' . esc_attr( (string) $post->ID ) . '" data-uuid="' . esc_attr( $uuid ) . '">';
+			$html .= '<button type="button" class="button uploadcare-edit-image">' . esc_html__( 'Edit with Uploadcare', 'uploadcare' ) . '</button> ';
+			$html .= '<button type="button" class="button-link uploadcare-reset-image"' . ( '' === $ops ? ' hidden' : '' ) . '>' . esc_html__( 'Reset edits', 'uploadcare' ) . '</button>';
+			$html .= '</p><p class="description">' . esc_html__( 'Edits apply wherever this image is used. The original file is never changed.', 'uploadcare' ) . '</p>';
+		}
+		$html .= '</div>';
 
 		$fields['uploadcare_info'] = array(
 			'label'         => __( 'Uploadcare', 'uploadcare' ),
@@ -380,7 +387,7 @@ class Media_Library {
 	 */
 	public function save_fields( $post, $attachment ) {
 		if ( isset( $attachment['uploadcare_ops'] ) && current_user_can( 'edit_post', $post['ID'] ) ) {
-			$ops = \Uploadcare\WP\Blocks::sanitize_ops( (string) $attachment['uploadcare_ops'] );
+			$ops = \Uploadcare\WP\Blocks::without_bare_preview( (string) $attachment['uploadcare_ops'] );
 			if ( '' === $ops ) {
 				delete_post_meta( $post['ID'], Attachments::META_OPS );
 			} else {

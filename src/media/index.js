@@ -2,6 +2,7 @@
  * Media modal + Media Library screen integration.
  */
 import { __ } from '@wordpress/i18n';
+import apiFetch from '@wordpress/api-fetch';
 import './index.scss';
 
 const media = window.wp?.media;
@@ -240,6 +241,102 @@ if ( media && UC ) {
 			btn.insertAdjacentElement( 'afterend', browse );
 		}
 	};
+
+	/* ---------------------------------------------------------------- */
+	/* Image editor: attachment details (modal, grid and edit screen)     */
+	/* ---------------------------------------------------------------- */
+
+	/**
+	 * Save site-wide ops for an attachment and refresh what's on screen.
+	 *
+	 * @param {HTMLElement} actions The .uploadcare-edit-actions element.
+	 * @param {string}      ops     New ops ('' resets).
+	 */
+	const saveAttachmentOps = async ( actions, ops ) => {
+		const id = Number( actions.dataset.id );
+		const res = await apiFetch( {
+			path: `/${ cfg.restNamespace }/attachments/${ id }/ops`,
+			method: 'POST',
+			data: { ops },
+		} );
+		const attachment = res.attachment || {};
+		const saved = attachment.uploadcare?.ops ?? ops;
+		const scope =
+			actions.closest( '.uploadcare-fields' )?.parentNode || document;
+		document
+			.querySelectorAll( `[name="attachments[${ id }][uploadcare_ops]"]` )
+			.forEach( ( input ) => {
+				input.value = saved;
+			} );
+		scope.querySelectorAll( '.uploadcare-cdn-url' ).forEach( ( input ) => {
+			input.value = attachment.url || input.value;
+		} );
+		actions.querySelector( '.uploadcare-reset-image' ).hidden = ! saved;
+		// Refresh thumbnails in the media modal and grid.
+		media?.model?.Attachment?.get( id )?.set( attachment );
+		// The details view doesn't re-render on model changes (that would wipe fields being typed),
+		// so swap its preview: the two-column view in grid mode, or the sidebar in the media modal.
+		const details =
+			actions.closest( '.attachment-details' ) ||
+			actions
+				.closest( '.media-sidebar' )
+				?.querySelector( '.attachment-details' );
+		details
+			?.querySelectorAll( '.details-image, .thumbnail img' )
+			.forEach( ( img ) => {
+				img.src =
+					( img.classList.contains( 'details-image' )
+						? attachment.sizes?.large?.url
+						: attachment.sizes?.medium?.url ) ||
+					attachment.url ||
+					img.src;
+				img.removeAttribute( 'srcset' );
+			} );
+		// Attachment edit screen preview.
+		const preview = document.querySelector( `#thumbnail-head-${ id } img` );
+		if ( preview && attachment.url ) {
+			preview.src = attachment.sizes?.medium?.url || attachment.url;
+			preview.removeAttribute( 'srcset' );
+		}
+	};
+
+	document.addEventListener( 'click', async ( e ) => {
+		const button = e.target.closest?.(
+			'.uploadcare-edit-image, .uploadcare-reset-image'
+		);
+		const actions = button?.closest( '.uploadcare-edit-actions' );
+		if ( ! actions ) {
+			return;
+		}
+		e.preventDefault();
+		button.disabled = true;
+		try {
+			if ( button.classList.contains( 'uploadcare-reset-image' ) ) {
+				await saveAttachmentOps( actions, '' );
+				UC.notify( __( 'Edits removed.', 'uploadcare' ), 'success' );
+				return;
+			}
+			const input = document.querySelector(
+				`[name="attachments[${ actions.dataset.id }][uploadcare_ops]"]`
+			);
+			const ops = await UC.editImage( {
+				uuid: actions.dataset.uuid,
+				ops: input ? input.value : '',
+			} );
+			if ( ops === null ) {
+				return;
+			}
+			await saveAttachmentOps( actions, ops );
+			UC.notify(
+				__( 'Image updated everywhere it is used.', 'uploadcare' ),
+				'success'
+			);
+		} catch ( err ) {
+			UC.notify( err.message || String( err ), 'error' );
+		} finally {
+			button.disabled = false;
+		}
+	} );
 
 	/* Copy CDN URL row action (list mode). */
 	document.addEventListener( 'click', ( e ) => {

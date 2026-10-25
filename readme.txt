@@ -30,6 +30,7 @@ Uploadcare for WordPress replaces slow, heavy media handling with a modern uploa
 
 * Uploadcare File Uploader in the media modal, the Media Library screen and the block editor
 * Uploadcare Image block with smart crop, AI face crop, filters, enhance, sharpen, blur, rounded corners and more
+* Uploadcare image editor for images already in the Media Library: crop, rotate, tuning and filters. Edit from the Media Library to change an image everywhere, or from the Image block to change it in one post. Originals are never modified.
 * Uploadcare transformations panel on the core Image block, with a live preview
 * Automatic AVIF/WebP, smart quality, progressive JPEG and metadata stripping
 * Responsive srcset generated from the CDN; no thumbnails stored on disk
@@ -113,6 +114,7 @@ Yes: `wp uploadcare status`, `sync`, `import`, `offload`, `restore`, `unlink`, `
 * New: Multipart upload for files over 25 MB.
 * New: Background media library sync, import, offload and restore.
 * New: Uploadcare Image block and transformations panel for the Image block.
+* New: Uploadcare image editor in the Media Library (site-wide edits) and the Image block toolbar (per-post edits).
 * New: Webhooks, Site Health checks, WP-CLI commands.
 * Migrates settings and attachments from version 3 automatically.
 

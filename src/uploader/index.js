@@ -4,6 +4,7 @@
  */
 import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
+import { cleanOps } from '../shared/ops';
 import './index.scss';
 
 const cfg = window.uploadcareConfig || { uploader: {} };
@@ -331,6 +332,105 @@ export function mountInline(
 }
 
 /**
+ * Open the Uploadcare image editor for a file already on Uploadcare.
+ *
+ * @param {Object} opts
+ * @param {string} opts.uuid  File UUID.
+ * @param {string} opts.ops   Ops to start from (loaded into the editor so they can be refined).
+ * @param {string} opts.title Accessible dialog label.
+ * @return {Promise<string|null>} New ops ('' when every edit was undone), or null if cancelled.
+ */
+export function editImage( { uuid, ops = '', title = '' } ) {
+	return new Promise( ( resolve, reject ) => {
+		if ( ! defineOnce() ) {
+			reject(
+				new Error(
+					__( 'The image editor failed to load.', 'uploadcare' )
+				)
+			);
+			return;
+		}
+		const ctxName = `uploadcare-wp-editor-${ ++ctxCounter }`;
+		const base = new URL(
+			String( cfg.uploader.cdnCname || 'https://ucarecdn.com/' ).replace(
+				/\/?$/,
+				'/'
+			)
+		);
+		const start = cleanOps( ops );
+		const cdnUrl = new URL(
+			`${ uuid }/${ start ? `-/${ start }/` : '' }`,
+			base
+		).toString();
+
+		const modal = document.createElement( 'div' );
+		modal.className = 'uploadcare-editor-modal';
+		modal.setAttribute( 'role', 'dialog' );
+		modal.setAttribute( 'aria-modal', 'true' );
+		modal.setAttribute(
+			'aria-label',
+			title || __( 'Edit image with Uploadcare', 'uploadcare' )
+		);
+		modal.tabIndex = -1;
+		const frame = document.createElement( 'div' );
+		frame.className = 'uploadcare-editor-modal__frame';
+
+		const config = document.createElement( 'uc-config' );
+		config.setAttribute( 'ctx-name', ctxName );
+		Object.entries( cfg.uploader ).forEach( ( [ k, v ] ) => {
+			if ( v !== '' && v !== null && v !== undefined ) {
+				config[ k ] = v;
+			}
+		} );
+		const editor = document.createElement( 'uc-cloud-image-editor' );
+		editor.setAttribute( 'ctx-name', ctxName );
+		editor.setAttribute( 'uuid', uuid );
+		editor.setAttribute( 'cdn-url', cdnUrl );
+		editor.setAttribute(
+			'tabs',
+			cfg.uploader.cloudImageEditorTabs || 'crop, tuning, filters'
+		);
+		if ( cfg.uploader.cropPreset ) {
+			editor.setAttribute( 'crop-preset', cfg.uploader.cropPreset );
+		}
+		themeStyle( editor );
+
+		frame.append( config, editor );
+		modal.append( frame );
+		const previousFocus = modal.ownerDocument.activeElement;
+		let settled = false;
+		const close = ( value ) => {
+			if ( settled ) {
+				return;
+			}
+			settled = true;
+			document.removeEventListener( 'keydown', onKey, true );
+			modal.remove();
+			previousFocus?.focus?.();
+			resolve( value );
+		};
+		const onKey = ( e ) => {
+			if ( e.key === 'Escape' ) {
+				e.stopPropagation();
+				close( null );
+			}
+		};
+		editor.addEventListener( 'apply', ( e ) =>
+			close( cleanOps( e.detail?.cdnUrlModifiers ) )
+		);
+		editor.addEventListener( 'cancel', () => close( null ) );
+		modal.addEventListener( 'click', ( e ) => {
+			if ( e.target === modal ) {
+				close( null );
+			}
+		} );
+		document.addEventListener( 'keydown', onKey, true );
+		document.body.appendChild( modal );
+		modal.focus();
+	} );
+}
+
+/**
  * Lightweight notice helper usable on any admin screen.
  *
  * @param {string} message
@@ -366,6 +466,8 @@ export const config = cfg;
 
 window.uploadcareWP = {
 	open,
+	editImage,
+	cleanOps,
 	mountInline,
 	createAttachments,
 	createContext,

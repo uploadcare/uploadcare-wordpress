@@ -21,7 +21,7 @@ This works in the block editor, the classic editor, widgets, and page builders s
 
 **Adaptive video.** Videos stream as adaptive HLS through the Uploadcare video player, so quality adjusts to each viewer's connection. If a stream isn't ready, the player falls back to MP4.
 
-**Editing tools.** The Image block gets an Uploadcare panel for cropping, filters and effects with a live preview. The Video block gets a player panel. There is also a dedicated Uploadcare Image block and an `[uploadcare]` shortcode.
+**Editing tools.** Open any image in the Uploadcare image editor to crop, rotate, tune and add filters. Edit it from the Media Library to change it everywhere it's used, or from the Image block toolbar to change it in that post only. The original file is never touched, and edits can be reset at any time. The Image block also gets an Uploadcare panel for transformations with a live preview. The Video block gets a player panel. There is also a dedicated Uploadcare Image block and an `[uploadcare]` shortcode.
 
 **Media Library sync.** Files sync to Uploadcare in the background. You can import existing files from your Uploadcare project, offload local files to free disk space, and restore them later. Webhooks keep WordPress up to date when files change or are deleted in Uploadcare.
 

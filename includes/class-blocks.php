@@ -15,6 +15,10 @@ defined( 'ABSPATH' ) || exit;
  */
 class Blocks {
 
+	/** Block edit value for "every edit undone": overrides a Media Library edit with no ops. */
+	const EDIT_ORIGINAL = 'original';
+
+
 	/** Hooks. */
 	public function register() {
 		add_action( 'init', array( $this, 'register_blocks' ) );
@@ -52,6 +56,10 @@ class Blocks {
 				'type'    => 'object',
 				'default' => array(),
 			);
+			$metadata['attributes']['uploadcareEditOps']    = array(
+				'type'    => 'string',
+				'default' => '',
+			);
 		}
 		return $metadata;
 	}
@@ -72,11 +80,15 @@ class Blocks {
 		if ( ! $delivery || ! $delivery->enabled() || ! $delivery->should_deliver( $id ) ) {
 			return $content;
 		}
-		$ops  = self::sanitize_ops( isset( $block['attrs']['uploadcareOps'] ) ? (string) $block['attrs']['uploadcareOps'] : '' );
+		$ops = self::sanitize_ops( isset( $block['attrs']['uploadcareOps'] ) ? (string) $block['attrs']['uploadcareOps'] : '' );
+		// An image editor edit made in this block replaces the Media Library edit for this block only.
+		$edit = isset( $block['attrs']['uploadcareEditOps'] ) ? (string) $block['attrs']['uploadcareEditOps'] : '';
+		// "original" means every edit was undone here: no ops, even if the Media Library has some.
+		$base = self::EDIT_ORIGINAL === $edit ? '' : ( '' === $edit ? null : self::without_bare_preview( $edit ) );
 		$slug = isset( $block['attrs']['sizeSlug'] ) ? sanitize_key( $block['attrs']['sizeSlug'] ) : '';
 		return (string) preg_replace_callback(
 			'/<img\b[^>]*>/i',
-			static function ( $m ) use ( $delivery, $id, $ops, $slug ) {
+			static function ( $m ) use ( $delivery, $id, $ops, $base, $slug ) {
 				// The chosen size lives on the <figure> (size-large etc.); copy it to the <img> so delivery
 				// serves that size instead of the full image. An explicit width attribute wins.
 				$tag = new \WP_HTML_Tag_Processor( $m[0] );
@@ -87,7 +99,10 @@ class Blocks {
 				$render = static function () use ( $delivery, $img, $id ) {
 					return $delivery->filter_content_img_tag( $img, 'uploadcare_block', $id );
 				};
-				return '' === $ops ? $render() : $delivery->with_ops( $id, $ops, $render );
+				if ( '' === $ops && null === $base ) {
+					return $render();
+				}
+				return $delivery->with_ops( $id, $ops, $render, $base );
 			},
 			$content,
 			1

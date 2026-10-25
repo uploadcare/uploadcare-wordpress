@@ -63,4 +63,38 @@ class AttachmentsTest extends Test_Case {
 		$this->assertSame( 'synced', $data['uploadcare']['status'] );
 		$this->assertStringStartsWith( 'https://ucarecdn.com/', $data['uploadcare']['cdnUrl'] );
 	}
+
+	public function test_image_editor_saves_site_wide_ops_and_offers_the_button() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$id = $this->make_linked_image();
+
+		$fields = ( new \Uploadcare\WP\Admin\Media_Library() )->fields( array(), get_post( $id ) );
+		$this->assertStringContainsString( 'uploadcare-edit-image', $fields['uploadcare_info']['html'] );
+		$this->assertTrue( wp_prepare_attachment_for_js( $id )['uploadcare']['editable'] );
+
+		// The editor's result ends with a bare "preview"; it is stored without it.
+		$request = new \WP_REST_Request( 'POST', '/uploadcare/v1/attachments/' . $id . '/ops' );
+		$request->set_param( 'ops', '-/crop/800x500/100,50/-/enhance/50/-/preview/' );
+		$response = rest_do_request( $request );
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'crop/800x500/100,50/-/enhance/50', Attachments::get_ops( $id ) );
+		$this->assertStringContainsString( '/-/crop/800x500/100,50/-/enhance/50/', $response->get_data()['attachment']['url'] );
+
+		// Reset.
+		$request->set_param( 'ops', '' );
+		rest_do_request( $request );
+		$this->assertSame( '', Attachments::get_ops( $id ) );
+	}
+
+	public function test_image_editor_is_not_offered_for_svg() {
+		// SVG uploads are refused by default, so mark an existing file as SVG.
+		$id                = $this->make_linked_image();
+		$info              = Attachments::get_file_info( $id );
+		$info['mime_type'] = 'image/svg+xml';
+		update_post_meta( $id, Attachments::META_FILE_INFO, $info );
+		$fields = ( new \Uploadcare\WP\Admin\Media_Library() )->fields( array(), get_post( $id ) );
+		$html   = isset( $fields['uploadcare_info'] ) ? $fields['uploadcare_info']['html'] : '';
+		$this->assertStringNotContainsString( 'uploadcare-edit-image', $html );
+		$this->assertFalse( wp_prepare_attachment_for_js( $id )['uploadcare']['editable'] );
+	}
 }
