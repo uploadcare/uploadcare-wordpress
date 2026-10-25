@@ -266,7 +266,7 @@ final class CDN_URL {
 	}
 
 	/**
-	 * Append several raw ops from a string like "-/resize/300x/-/quality/smart/" or "resize/300x,quality/smart".
+	 * Append several raw ops from a string like "-/resize/300x/-/quality/smart/".
 	 *
 	 * @param string $ops Operation string.
 	 * @return $this
@@ -276,7 +276,8 @@ final class CDN_URL {
 		if ( '' === $ops ) {
 			return $this;
 		}
-		$pieces = preg_split( '#/-/|^-/|,#', $ops );
+		// Operations are separated by "/-/" only: commas are part of arguments (10,10 offsets, 50p,50p focal points).
+		$pieces = preg_split( '#/-/|^-/#', $ops );
 		foreach ( (array) $pieces as $piece ) {
 			$this->op( $piece );
 		}

@@ -52,11 +52,20 @@ describe( 'toOps', () => {
 		expect( toOps( { borderRadius: 'abc' } ) ).toBe( '' );
 	} );
 
-	it( 'splits custom operations written in URL or comma form', () => {
+	it( 'keeps commas inside operation arguments', () => {
+		expect( toOps( { custom: 'crop/200x200/10,10' } ) ).toBe(
+			'crop/200x200/10,10'
+		);
+		expect( toOps( { borderRadius: '10,20' } ) ).toBe(
+			'border_radius/10,20'
+		);
+	} );
+
+	it( 'splits custom operations written in URL form or one per line', () => {
 		expect( toOps( { custom: '-/sharp/3/-/trim/' } ) ).toBe(
 			'sharp/3/-/trim'
 		);
-		expect( toOps( { custom: 'sharp/3, trim' } ) ).toBe( 'sharp/3/-/trim' );
+		expect( toOps( { custom: 'sharp/3\ntrim' } ) ).toBe( 'sharp/3/-/trim' );
 	} );
 
 	it( 'ships the 40 Uploadcare filters', () => {

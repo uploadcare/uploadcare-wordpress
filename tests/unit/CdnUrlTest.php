@@ -41,6 +41,11 @@ class CdnUrlTest extends Unit_Test_Case {
 		$this->assertStringNotContainsString( 'overlay', $url );
 	}
 
+	public function test_raw_keeps_commas_inside_arguments() {
+		$url = CDN_URL::for( self::UUID )->raw( '-/crop/200x200/10,10/-/scale_crop/100x100/50p,50p/' )->url();
+		$this->assertSame( 'https://ucarecdn.com/' . self::UUID . '/-/crop/200x200/10,10/-/scale_crop/100x100/50p,50p/', $url );
+	}
+
 	public function test_unsupported_format_falls_back_to_auto() {
 		$this->assertStringContainsString( '/-/format/auto/', CDN_URL::for( self::UUID )->format( 'avif' )->url() );
 	}

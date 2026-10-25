@@ -128,7 +128,7 @@ export function toOps( t = {} ) {
 	if ( v.custom ) {
 		String( v.custom )
 			.replace( /^-\//, '' )
-			.split( /\/-\/|,/ )
+			.split( /\/-\/|\n/ )
 			.map( ( s ) => s.trim().replace( /^\/+|\/+$/g, '' ) )
 			.filter( Boolean )
 			.forEach( ( s ) => ops.push( s ) );
@@ -323,7 +323,7 @@ export function TransformsPanel( {
 				__nextHasNoMarginBottom
 				label={ __( 'Custom operations', 'uploadcare' ) }
 				help={ __(
-					'Advanced: raw Uploadcare operations, e.g. "setfill/ffffff" or "trim".',
+					'Advanced: raw Uploadcare operations, separated by /-/, e.g. "setfill/ffffff/-/trim".',
 					'uploadcare'
 				) }
 				value={ v.custom }
