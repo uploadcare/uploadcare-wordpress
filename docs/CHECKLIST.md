@@ -21,13 +21,22 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 ## Verify against real projects
 
 - [x] Real upgrade from v3.1.0 — `.dev/upgrade-test.sh` installs v3.1.0 from WordPress.org, creates media and posts through v3's own code, upgrades in place and compares every image: PASS (2026-10-25)
-- [ ] Webhooks end to end over public HTTPS (use a tunnel such as cloudflared or ngrok)
-- [ ] Signed uploads in the browser (only the signing endpoint is tested)
+- [x] Webhooks end to end over public HTTPS — wordpress.uc-demo.site (LiteSpeed, security and cache plugins): signed `file.deleted` accepted within a second, forged requests rejected (2026-10-25). Found and fixed: saving settings erased the webhook secret
+- [x] Signed uploads in the browser — `from_url` upload carried `signature` and `expire` and succeeded (2026-10-25)
+- [ ] Re-test on wordpress.uc-demo.site after installing the latest zip: video upload and player, block editor image sizes, uploader previews on the legacy CDN host
 - [ ] Custom CDN domain (CNAME)
 - [ ] GIF-to-video on a plan that supports it
 - [ ] Multisite (network-activated and per-site)
 - [x] Oldest supported WordPress through latest — integration suite passes on 6.4.5 and 7.1.3; 6.5–7.0 not run
 - [ ] PHP 7.4 runtime (PHPCompatibility sniffs pass; CI runs the suites on PHP 7.4 once pushed)
+
+### Found on wordpress.uc-demo.site (all fixed, with tests)
+
+- Saving settings erased the webhook signing secret, so every webhook failed
+- Adding a video through the uploader crashed the REST request (`wp_read_video_metadata()` undefined)
+- Uploader previews and the image editor used the project subdomain, which legacy projects 404 on
+- Full-size images were capped to a square box, so tall images shrank and reported the wrong width and height; sizes over the CDN's 5000px limit could produce broken URLs
+- Images uploaded straight to Uploadcare only offered "Full Size" in the block editor
 
 ## First-run experience
 
@@ -42,6 +51,7 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 
 ## Clean up test data
 
+- [ ] Demo site: delete the "Uploadcare test (draft)" post, the half-created "Big_Buck_Bunny_720_10s_2MB" attachment and the two picsum test images; turn the debug log back off
 - [ ] Local site: delete the "UC video test" post ("UC render test" only exists on the Docker site)
 - [ ] Uploadcare sample-project: delete the 30 MB synthetic test video (deleting "UC multipart test video" in the Media Library removes it from Uploadcare)
 - [ ] Remove the dev-only `wp-content/mu-plugins/local-macos-dns-fix.php` from the Local site once Local fixes the macOS crash
