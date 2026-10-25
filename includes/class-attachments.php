@@ -474,9 +474,7 @@ class Attachments {
 		}
 		$meta = array();
 		if ( $local_file ) {
-			if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/image.php';
-			}
+			self::load_admin_media_functions();
 			$meta = wp_generate_attachment_metadata( $attachment_id, $local_file );
 			$meta = is_array( $meta ) ? $meta : array();
 		}
@@ -529,9 +527,7 @@ class Attachments {
 		if ( ! empty( $info['size'] ) && $info['size'] > $max_bytes ) {
 			return new WP_Error( 'uploadcare_too_large', __( 'File too large for a local copy.', 'uploadcare' ) );
 		}
-		if ( ! function_exists( 'download_url' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
-		}
+		self::load_admin_media_functions();
 		$tmp = download_url( $url, 120 );
 		if ( is_wp_error( $tmp ) ) {
 			return $tmp;
@@ -602,9 +598,7 @@ class Attachments {
 		}
 		update_attached_file( $attachment_id, $dest );
 		update_post_meta( $attachment_id, self::META_LOCAL, '1' );
-		if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/image.php';
-		}
+		self::load_admin_media_functions();
 		$meta = wp_generate_attachment_metadata( $attachment_id, $dest );
 		if ( is_array( $meta ) ) {
 			$meta['uploadcare'] = array(
@@ -713,6 +707,17 @@ class Attachments {
 			return;
 		}
 		Sync::queue( array( (int) $post_id ), 'auto' );
+	}
+
+	/**
+	 * Load the admin helpers that metadata generation needs. REST requests, cron and webhooks
+	 * don't load them: wp_generate_attachment_metadata() lives in image.php, video and audio
+	 * metadata in media.php, and download_url() in file.php.
+	 */
+	public static function load_admin_media_functions() {
+		foreach ( array( 'image', 'media', 'file' ) as $file ) {
+			require_once ABSPATH . 'wp-admin/includes/' . $file . '.php';
+		}
 	}
 
 	/**
