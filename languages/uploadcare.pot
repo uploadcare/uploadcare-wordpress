@@ -1,0 +1,1717 @@
+# Copyright (C) 2026 Uploadcare
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Uploadcare 4.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/uploadcare\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-10-25T08:27:51+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: uploadcare\n"
+
+#. Plugin Name of the plugin
+#. Author of the plugin
+#: uploadcare.php
+#: includes/admin/class-admin.php:37
+#: includes/admin/class-admin.php:38
+#: includes/admin/class-media-library.php:52
+#: includes/admin/class-media-library.php:56
+#: includes/admin/class-media-library.php:357
+#: includes/admin/class-media-library.php:400
+#: includes/class-site-health.php:101
+#: includes/class-uploader.php:241
+#: build/admin.js:1
+#: build/editor.js:1
+#: build/media.js:1
+msgid "Uploadcare"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: uploadcare.php
+msgid "https://uploadcare.com/docs/integrations/wordpress/"
+msgstr ""
+
+#. Description of the plugin
+#: uploadcare.php
+msgid "Modern file uploader, media library sync and image CDN with on-the-fly optimization and transformations, powered by Uploadcare."
+msgstr ""
+
+#. Author URI of the plugin
+#: uploadcare.php
+msgid "https://uploadcare.com"
+msgstr ""
+
+#: includes/admin/class-admin.php:45
+msgid "Uploadcare Settings"
+msgstr ""
+
+#: includes/admin/class-admin.php:45
+#: includes/admin/class-admin.php:116
+msgid "Settings"
+msgstr ""
+
+#: includes/admin/class-admin.php:47
+msgid "Browse files"
+msgstr ""
+
+#: includes/admin/class-admin.php:53
+#: includes/admin/class-media-library.php:409
+msgid "Loading…"
+msgstr ""
+
+#: includes/admin/class-admin.php:77
+msgid "Uploadcare: the plugin assets are missing. Run \"npm install && npm run build\" in the plugin folder, or install a release build."
+msgstr ""
+
+#. translators: %s: settings URL
+#: includes/admin/class-admin.php:86
+#, php-format
+msgid "Uploadcare is almost ready. <a href=\"%s\">Connect your project</a> to enable the uploader and CDN delivery."
+msgstr ""
+
+#: includes/admin/class-media-library.php:81
+msgid "Stored on Uploadcare only (no local copy)."
+msgstr ""
+
+#: includes/admin/class-media-library.php:90
+msgid "Cloud only"
+msgstr ""
+
+#: includes/admin/class-media-library.php:97
+#: build/media.js:1
+msgid "Synced"
+msgstr ""
+
+#: includes/admin/class-media-library.php:98
+msgid "Syncing…"
+msgstr ""
+
+#: includes/admin/class-media-library.php:99
+#: build/media.js:1
+msgid "Error"
+msgstr ""
+
+#: includes/admin/class-media-library.php:100
+#: build/media.js:1
+msgid "Not synced"
+msgstr ""
+
+#: includes/admin/class-media-library.php:101
+msgid "Served from WordPress"
+msgstr ""
+
+#: includes/admin/class-media-library.php:114
+#: build/media.js:1
+msgid "Filter by Uploadcare status"
+msgstr ""
+
+#: includes/admin/class-media-library.php:115
+#: build/media.js:1
+msgid "All Uploadcare statuses"
+msgstr ""
+
+#: includes/admin/class-media-library.php:194
+#: includes/admin/class-media-library.php:297
+msgid "Sync to Uploadcare"
+msgstr ""
+
+#: includes/admin/class-media-library.php:195
+msgid "Uploadcare: remove local copy"
+msgstr ""
+
+#: includes/admin/class-media-library.php:196
+msgid "Uploadcare: restore local copy"
+msgstr ""
+
+#: includes/admin/class-media-library.php:197
+msgid "Uploadcare: unlink"
+msgstr ""
+
+#. translators: %d: count
+#: includes/admin/class-media-library.php:256
+#, php-format
+msgid "%d file queued for sync to Uploadcare."
+msgid_plural "%d files queued for sync to Uploadcare."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: count
+#: includes/admin/class-media-library.php:258
+#, php-format
+msgid "%d file queued for local copy removal."
+msgid_plural "%d files queued for local copy removal."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: count
+#: includes/admin/class-media-library.php:260
+#, php-format
+msgid "%d file queued for local copy restore."
+msgid_plural "%d files queued for local copy restore."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: count
+#: includes/admin/class-media-library.php:262
+#, php-format
+msgid "%d file unlinked from Uploadcare."
+msgid_plural "%d files unlinked from Uploadcare."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: count
+#: includes/admin/class-media-library.php:264
+msgid "Done."
+msgid_plural "Done."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/admin/class-media-library.php:290
+msgid "Copy CDN URL"
+msgstr ""
+
+#: includes/admin/class-media-library.php:292
+msgid "Serve from Uploadcare"
+msgstr ""
+
+#: includes/admin/class-media-library.php:294
+msgid "Serve from WordPress"
+msgstr ""
+
+#: includes/admin/class-media-library.php:307
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: includes/admin/class-media-library.php:351
+msgid "Local copy kept"
+msgstr ""
+
+#: includes/admin/class-media-library.php:351
+msgid "Uploadcare only"
+msgstr ""
+
+#: includes/admin/class-media-library.php:353
+#: build/editor.js:1
+msgid "Open in Uploadcare"
+msgstr ""
+
+#: includes/admin/class-media-library.php:365
+msgid "CDN transformations"
+msgstr ""
+
+#: includes/admin/class-media-library.php:368
+msgid "Applied to every rendition of this image, e.g. \"enhance/50/-/sharp/3\" or \"crop/1:1/center\". Leave empty for none."
+msgstr ""
+
+#: includes/admin/class-media-library.php:399
+#: build/browse.js:1
+msgid "Uploadcare files"
+msgstr ""
+
+#: includes/class-api-client.php:278
+msgid "Uploadcare API keys are not configured."
+msgstr ""
+
+#: includes/class-api-client.php:373
+msgid "Request throttled."
+msgstr ""
+
+#: includes/class-api-client.php:384
+msgid "Invalid Uploadcare API keys."
+msgstr ""
+
+#: includes/class-api-client.php:394
+#: includes/class-rest-controller.php:784
+msgid "Not found."
+msgstr ""
+
+#: includes/class-api-client.php:485
+#: includes/class-api-client.php:555
+msgid "File is not readable."
+msgstr ""
+
+#: includes/class-api-client.php:549
+msgid "Unexpected response when starting a multipart upload."
+msgstr ""
+
+#: includes/class-api-client.php:560
+msgid "Invalid multipart upload URL."
+msgstr ""
+
+#. translators: %d: part number
+#: includes/class-api-client.php:583
+#, php-format
+msgid "Uploading part %d failed."
+msgstr ""
+
+#: includes/class-attachments.php:336
+#: includes/class-attachments.php:345
+msgid "This file type is not allowed for security reasons."
+msgstr ""
+
+#: includes/class-attachments.php:340
+msgid "Files without an extension are not allowed."
+msgstr ""
+
+#. translators: %s: file extension
+#: includes/class-attachments.php:351
+#, php-format
+msgid "Files of type .%s are not allowed on this site."
+msgstr ""
+
+#: includes/class-attachments.php:379
+msgid "File info is missing a UUID."
+msgstr ""
+
+#: includes/class-attachments.php:530
+msgid "File too large for a local copy."
+msgstr ""
+
+#: includes/class-attachments.php:548
+msgid "The file content does not match its type."
+msgstr ""
+
+#: includes/class-attachments.php:563
+msgid "Could not move the downloaded file into the uploads folder."
+msgstr ""
+
+#: includes/class-attachments.php:585
+msgid "Attachment is not linked to Uploadcare."
+msgstr ""
+
+#: includes/class-rest-controller.php:436
+msgid "The secret key belongs to a different project."
+msgstr ""
+
+#: includes/class-rest-controller.php:477
+msgid "Too many files in one request."
+msgstr ""
+
+#: includes/class-rest-controller.php:487
+msgid "Invalid file ID."
+msgstr ""
+
+#: includes/class-rest-controller.php:593
+msgid "This file is not on Uploadcare yet."
+msgstr ""
+
+#: includes/class-rest-controller.php:614
+msgid "Unknown action."
+msgstr ""
+
+#: includes/class-rest-controller.php:705
+msgid "Invalid pagination cursor."
+msgstr ""
+
+#: includes/class-rest-controller.php:763
+msgid "Signed uploads are disabled."
+msgstr ""
+
+#: includes/class-rest-controller.php:767
+msgid "A secret key is required for signed uploads."
+msgstr ""
+
+#: includes/class-site-health.php:29
+msgid "Uploadcare connection"
+msgstr ""
+
+#: includes/class-site-health.php:33
+msgid "Uploadcare sync queue"
+msgstr ""
+
+#: includes/class-site-health.php:51
+msgid "Media"
+msgstr ""
+
+#: includes/class-site-health.php:55
+msgid "Uploadcare settings"
+msgstr ""
+
+#: includes/class-site-health.php:63
+msgid "Uploadcare is not connected"
+msgstr ""
+
+#: includes/class-site-health.php:63
+msgid "Add your project public and secret keys to enable the uploader, sync and CDN delivery."
+msgstr ""
+
+#. translators: %s: error message
+#: includes/class-site-health.php:73
+msgid "Uploadcare API is unreachable or keys are invalid"
+msgstr ""
+
+#. translators: %s: error message
+#: includes/class-site-health.php:73
+#, php-format
+msgid "Error: %s"
+msgstr ""
+
+#. translators: %s: project name
+#: includes/class-site-health.php:76
+msgid "Uploadcare is connected"
+msgstr ""
+
+#. translators: %s: project name
+#: includes/class-site-health.php:76
+#, php-format
+msgid "Connected to project \"%s\"."
+msgstr ""
+
+#: includes/class-site-health.php:83
+msgid "Uploadcare sync is stalled"
+msgstr ""
+
+#: includes/class-site-health.php:83
+msgid "Files are waiting to sync, but the background task is not scheduled. Re-save the Uploadcare settings or check that WP-Cron runs."
+msgstr ""
+
+#. translators: %d: count
+#: includes/class-site-health.php:87
+msgid "Some files failed to sync to Uploadcare"
+msgstr ""
+
+#. translators: %d: count
+#: includes/class-site-health.php:87
+#, php-format
+msgid "%d file failed to sync. You can retry from the Sync tab."
+msgid_plural "%d files failed to sync. You can retry from the Sync tab."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-site-health.php:89
+msgid "Uploadcare sync queue is healthy"
+msgstr ""
+
+#: includes/class-site-health.php:89
+msgid "No failed or stalled sync jobs."
+msgstr ""
+
+#: includes/class-site-health.php:104
+msgid "Plugin version"
+msgstr ""
+
+#: includes/class-site-health.php:108
+msgid "File Uploader version"
+msgstr ""
+
+#: includes/class-site-health.php:112
+#: build/admin.js:1
+msgid "Public key"
+msgstr ""
+
+#: includes/class-site-health.php:116
+msgid "Secret key set"
+msgstr ""
+
+#: includes/class-site-health.php:117
+msgid "Yes"
+msgstr ""
+
+#: includes/class-site-health.php:117
+msgid "No"
+msgstr ""
+
+#: includes/class-site-health.php:121
+msgid "CDN base"
+msgstr ""
+
+#: includes/class-site-health.php:125
+msgid "Storage mode"
+msgstr ""
+
+#: includes/class-site-health.php:129
+#: build/admin.js:1
+msgid "CDN delivery"
+msgstr ""
+
+#: includes/class-site-health.php:133
+msgid "Media synced / total"
+msgstr ""
+
+#: includes/class-site-health.php:137
+msgid "Queue pending / failed"
+msgstr ""
+
+#: includes/class-site-health.php:141
+msgid "Webhooks"
+msgstr ""
+
+#: includes/class-sync.php:39
+msgid "Every minute (Uploadcare sync)"
+msgstr ""
+
+#: includes/class-sync.php:356
+msgid "Could not remove local copy."
+msgstr ""
+
+#: includes/class-sync.php:414
+msgid "The local file is missing, so it cannot be uploaded."
+msgstr ""
+
+#: includes/class-sync.php:423
+msgid "This file is not reachable at a public URL. Switch the sync method to \"Direct upload\"."
+msgstr ""
+
+#: includes/class-sync.php:431
+msgid "Uploadcare did not return a file ID."
+msgstr ""
+
+#: includes/class-sync.php:490
+msgid "Unexpected response from the Upload API."
+msgstr ""
+
+#: includes/class-sync.php:503
+msgid "Upload from URL failed."
+msgstr ""
+
+#: includes/class-sync.php:506
+msgid "Upload from URL timed out; it will be retried."
+msgstr ""
+
+#: includes/class-webhooks.php:111
+msgid "The file was deleted in Uploadcare and no local copy exists."
+msgstr ""
+
+#: includes/class-webhooks.php:116
+msgid "Uploadcare flagged this file as infected. Delivery has been disabled."
+msgstr ""
+
+#: includes/class-webhooks.php:182
+msgid "Webhooks require the site to be served over HTTPS."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Media on Uploadcare"
+msgstr ""
+
+#. translators: 1: synced, 2: total
+#: build/admin.js:1
+#, js-format
+msgid "%1$d of %2$d files"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Waiting to sync"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Sync errors"
+msgstr ""
+
+#: build/admin.js:1
+msgid "On"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Off"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Device"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Link (URL)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Camera"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Connection"
+msgstr ""
+
+#: build/admin.js:1
+msgid "API keys"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Find these in your Uploadcare dashboard under API keys. The secret key never leaves your server."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Connected to Uploadcare."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Save and reconnect"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Connect"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Test connection"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Get your API keys"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Keys are defined in wp-config.php (UPLOADCARE_PUBLIC_KEY / UPLOADCARE_SECRET_KEY) and cannot be edited here."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Secret key"
+msgstr ""
+
+#: build/admin.js:1
+msgid "A secret key is saved. Type a new one to replace it."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Required for media sync, deletes, imports and signed uploads."
+msgstr ""
+
+#: build/admin.js:1
+msgid "REST API authentication"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Signed requests (recommended)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Simple (debugging only)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Connected to project"
+msgstr ""
+
+#: build/admin.js:1
+msgid "CDN:"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Autostore is off in this project; uploads from WordPress are stored explicitly."
+msgstr ""
+
+#: build/admin.js:1
+msgid "This project serves files from the legacy ucarecdn.com domain. Its new CDN subdomain"
+msgstr ""
+
+#: build/admin.js:1
+msgid "doesn't serve them yet, so the plugin uses ucarecdn.com to keep images working. Once the project is moved to the new CDN, click Connect again and the plugin will switch automatically."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Uploader"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Where the uploader appears"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Uploaded files were added to the Media Library."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Try the uploader with these settings"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Enable the Uploadcare uploader"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Use it for \"Upload files\" in the media modal"
+msgstr ""
+
+#: build/admin.js:1
+msgid "When off, Uploadcare gets its own tab next to the WordPress uploader."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Block editor integration"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Adds the Uploadcare Image block and a transformations panel to the Image block."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Upload sources"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Order follows the list below."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Files"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Allow multiple files"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Images only"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Accepted file types"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Same as the HTML accept attribute, e.g. image/*,.pdf. Empty allows everything."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Max file size (MB)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "0 = no limit (up to your Uploadcare plan)."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Resize images before upload"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Shrinks large photos in the browser, e.g. \"2560x2560 85%\". Saves bandwidth on mobile."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Store uploaded files"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Use project setting (auto)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Always store"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Image editor"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Let users crop, rotate and apply filters before inserting"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Editor tabs"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Crop presets"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Comma-separated aspect ratios, e.g. \"free, 1:1, 16:9\"."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Look and language"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Theme"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Match system"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Light"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Dark"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Language"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Same as WordPress"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Accent color"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Mirror the camera preview"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Hide \"Powered by Uploadcare\""
+msgstr ""
+
+#: build/admin.js:1
+msgid "Available on paid plans."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Security"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Signed uploads"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Requires a signature from this site for every upload. Turn on \"Signed uploads\" in your Uploadcare project too."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Tag uploads with site metadata"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Adds wp_site to each file so you can tell where it came from in the Uploadcare dashboard."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Image delivery"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Files linked to Uploadcare are served from its global CDN. Nothing in your posts is rewritten in the database; turning this off instantly switches back to local URLs."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Serve media from the Uploadcare CDN"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Custom CDN domain"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Leave empty to use your project CDN:"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Set up a custom CNAME"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Optimization"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Applied to every image on the fly. Originals are never changed."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Format"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Auto: AVIF / WebP when supported (recommended)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Keep original format"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Quality"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Smart (recommended)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Smart for retina screens"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Lightest"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Lighter"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Normal"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Better"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Best"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Strip metadata"
+msgstr ""
+
+#: build/admin.js:1
+msgid "All (smallest files)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Sensitive only (GPS, camera serial)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Keep everything"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Max image width (px)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Full-size images are capped to this."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Progressive JPEG"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Auto-rotate by EXIF orientation"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Smart crop for thumbnails"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Hard-cropped sizes (like thumbnail) keep faces and main objects in frame instead of cutting the center."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Convert animated GIFs to video"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Often 90% smaller. Requires a plan with GIF-to-video."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Extra operations for every image"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Advanced. Raw Uploadcare operations appended to all image URLs, e.g. \"sharp/3\"."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Responsive images and lazy loading"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Generate responsive srcset from the CDN"
+msgstr ""
+
+#: build/admin.js:1
+msgid "No thumbnails are stored on disk; every width is generated on demand."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Breakpoint widths (px)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Lazy loading"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Native browser lazy loading (recommended)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Native + blurred placeholder (LQIP)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Don't change WordPress behavior"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Placeholder blur"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Coverage"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Rewrite images in post content"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Rewrite the whole page (page builders, CSS backgrounds, widgets)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Catches upload URLs anywhere in the HTML, including inline background images from Elementor, Divi and others. Slightly more server work per page."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Append the original filename to CDN URLs (better image SEO)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Serve video, audio and documents from the CDN too"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Exclude"
+msgstr ""
+
+#: build/admin.js:1
+msgid "One pattern per line, matched against filename or MIME type, e.g. *.svg, logo-*.png, image/gif."
+msgstr ""
+
+#: build/admin.js:1
+msgid "If you use a page cache, clear it after saving."
+msgstr ""
+
+#: build/admin.js:1
+#: build/browse.js:1
+msgid "Video"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Adaptive video streaming"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Videos in the Video block and [video] shortcode play with the Uploadcare video player. It streams HLS from the CDN, picking the best quality for each viewer’s screen and connection, with a quality picker and picture-in-picture."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Stream videos with the Uploadcare player"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Each video is checked for an adaptive stream. Videos without one keep playing the original file from the CDN in the standard player, so nothing breaks."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Adaptive bitrate streaming is on by default for projects created after September 2025. For older projects, turn it on in your project’s Delivery settings first."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Delivery settings"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Player"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Preload"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Metadata only (recommended)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Nothing until play"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Start buffering immediately"
+msgstr ""
+
+#: build/admin.js:1
+#: build/editor.js:1
+msgid "Poster frame"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Time in the video to use as the cover image when none is set, e.g. 0:01 or 1:30. Leave empty for no poster."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Show the Uploadcare logo in the player"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Media sync"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Sync complete."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Delete local copies of all synced files? Originals stay safely on Uploadcare and can be restored at any time."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Download local copies of all files from Uploadcare?"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Connect your Uploadcare project first."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Sync your media library to Uploadcare"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Existing files are uploaded in the background. Your site keeps working throughout; each image switches to the CDN as soon as it is synced."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Pause"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Everything is already synced."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Resume sync"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Sync all media"
+msgstr ""
+
+#. translators: %d: count
+#: build/admin.js:1
+#, js-format
+msgid "Retry %d failed"
+msgstr ""
+
+#. translators: 1: synced, 2: total
+#: build/admin.js:1
+#, js-format
+msgid "%1$d of %2$d files on Uploadcare"
+msgstr ""
+
+#. translators: 1: pending, 2: errors
+#: build/admin.js:1
+#, js-format
+msgid "%1$d queued · %2$d errors"
+msgstr ""
+
+#: build/admin.js:1
+msgid "WP-Cron is disabled on this site. Keep this page open while syncing, or run \"wp uploadcare sync\" from the command line."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Recent errors"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Storage"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Choose where originals live. You can switch at any time."
+msgstr ""
+
+#: build/admin.js:1
+msgid "New uploads from the Uploadcare uploader"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Uploadcare + local copy (safest: the site works even without the plugin)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Uploadcare only (saves disk space; restore local copies anytime)"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Remove local copies after syncing existing media"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Frees disk space. Files can be restored from Uploadcare with one click or \"wp uploadcare restore\"."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Generate local thumbnails for uploads"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Usually unnecessary: the CDN generates every size on demand."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Remove all local copies now"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Restore all local copies"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Automation"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Automatically sync files uploaded with the WordPress uploader"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Delete from Uploadcare when deleted in WordPress"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Sync method"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Automatic"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Direct upload from this server"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Uploadcare fetches from public URL"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Use \"Direct upload\" for staging or password-protected sites."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Files per batch"
+msgstr ""
+
+#: build/admin.js:1
+msgid "File types to sync"
+msgstr ""
+
+#: build/admin.js:1
+#: build/browse.js:1
+msgid "Images"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Audio"
+msgstr ""
+
+#: build/admin.js:1
+#: build/browse.js:1
+msgid "Documents"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Text"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Advanced"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Two-way sync with webhooks"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Keeps WordPress up to date when files are deleted, updated or flagged by a virus scan in Uploadcare. Requests are verified with a signing secret."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Webhooks registered in your Uploadcare project."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Webhooks removed."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Disable webhooks"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Enable webhooks"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Endpoint:"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Uploadcare can only deliver webhooks to HTTPS URLs."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Debugging"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Keep a debug log"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Errors are always logged. This adds informational events."
+msgstr ""
+
+#: build/admin.js:1
+msgid "View log"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Clear log"
+msgstr ""
+
+#: build/admin.js:1
+msgid "The log is empty."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Uninstall"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Remove plugin settings and data when the plugin is deleted"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Files on Uploadcare are never deleted. Data is kept if any media exists only on Uploadcare, so your site cannot lose images."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Settings saved."
+msgstr ""
+
+#: build/admin.js:1
+msgid "Connected"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Not connected"
+msgstr ""
+
+#: build/admin.js:1
+msgid "File Uploader"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Save changes"
+msgstr ""
+
+#: build/admin.js:1
+msgid "Saved"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Uploadcare transformations"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Crop to aspect ratio"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "No crop"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Crop focus"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Center"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Faces (AI)"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Top"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Bottom"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Left"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Right"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Auto-enhance"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Sharpen"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Blur"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Filter"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "None"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Filter strength"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Grayscale"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Invert colors"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Rotate"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Flip vertically"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Mirror horizontally"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Zoom to main object (AI)"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Rounded corners"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Pixels or percent, e.g. 24 or 50p for a circle."
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Custom operations"
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Advanced: raw Uploadcare operations, e.g. \"setfill/ffffff\" or \"trim\"."
+msgstr ""
+
+#: build/block/index.js:1
+#: build/editor.js:1
+msgid "Reset transformations"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Uploadcare Image"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Upload from your device, a URL, Google Drive, Dropbox and more, or pick an existing image."
+msgstr ""
+
+#: build/block/index.js:1
+#: build/browse.js:1
+msgid "Upload"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Media Library"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Custom dimensions"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Replace"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Upload new"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Image settings"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Alternative text"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Size"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Width (px)"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Height (px)"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Fit"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Fit inside (no crop)"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Smart crop (AI)"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Smart crop: faces first"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Smart crop: objects first"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Center crop"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Link URL"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Loading"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Lazy (recommended)"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Eager (above the fold / LCP image)"
+msgstr ""
+
+#: build/block/index.js:1
+msgid "Add caption"
+msgstr ""
+
+#: build/browse.js:1
+msgid "Files stored in your Uploadcare project. Import them to use in posts; they stay on Uploadcare and are served from the CDN."
+msgstr ""
+
+#: build/browse.js:1
+msgid "Type"
+msgstr ""
+
+#: build/browse.js:1
+msgid "All files"
+msgstr ""
+
+#: build/browse.js:1
+msgid "Select all not imported"
+msgstr ""
+
+#. translators: %d: number of files
+#: build/browse.js:1
+#, js-format
+msgid "%d files imported into the Media Library."
+msgstr ""
+
+#. translators: %d: count
+#: build/browse.js:1
+#, js-format
+msgid "Import %d selected"
+msgstr ""
+
+#: build/browse.js:1
+msgid "Import selected"
+msgstr ""
+
+#: build/browse.js:1
+msgid "In library"
+msgstr ""
+
+#: build/browse.js:1
+msgid "No files found."
+msgstr ""
+
+#: build/browse.js:1
+msgid "Load more"
+msgstr ""
+
+#: build/editor.js:1
+msgid "Adaptive stream ready. This video plays with the Uploadcare player."
+msgstr ""
+
+#: build/editor.js:1
+msgid "No adaptive stream for this video. It plays the original file from the CDN. Turn on adaptive streaming in your Uploadcare project’s Delivery settings, then check again."
+msgstr ""
+
+#: build/editor.js:1
+msgid "Checking the stream…"
+msgstr ""
+
+#: build/editor.js:1
+msgid "Uploadcare video"
+msgstr ""
+
+#: build/editor.js:1
+msgid "This video isn’t on Uploadcare yet. It will sync automatically, or you can sync it from the Media Library."
+msgstr ""
+
+#: build/editor.js:1
+msgid "Adaptive streaming is turned off in Uploadcare → Settings → Video."
+msgstr ""
+
+#: build/editor.js:1
+msgid "Use adaptive streaming for this video"
+msgstr ""
+
+#: build/editor.js:1
+msgid "Time to use as the cover when no poster image is set, e.g. 0:05. Empty uses the site default."
+msgstr ""
+
+#: build/editor.js:1
+msgid "Check stream again"
+msgstr ""
+
+#: build/editor.js:1
+msgid "Uploadcare delivery"
+msgstr ""
+
+#: build/editor.js:1
+msgid "This image is served from WordPress, not the CDN."
+msgstr ""
+
+#: build/editor.js:1
+msgid "Served from the Uploadcare CDN with automatic format, quality and responsive sizes."
+msgstr ""
+
+#: build/editor.js:1
+msgid "Copy original CDN URL"
+msgstr ""
+
+#: build/editor.js:1
+msgid "This image is not on Uploadcare yet. It will be synced automatically, or you can sync it from the Media Library."
+msgstr ""
+
+#: build/media.js:1
+msgid "Upload files"
+msgstr ""
+
+#: build/media.js:1
+msgid "Syncing"
+msgstr ""
+
+#: build/media.js:1
+msgid "Upload with Uploadcare"
+msgstr ""
+
+#: build/media.js:1
+msgid "1 file added to the Media Library."
+msgstr ""
+
+#: build/media.js:1
+msgid "files added to the Media Library."
+msgstr ""
+
+#: build/media.js:1
+msgid "Import from Uploadcare"
+msgstr ""
+
+#: build/media.js:1
+msgid "CDN URL copied."
+msgstr ""
+
+#: build/media.js:1
+msgid "Copy the CDN URL:"
+msgstr ""
+
+#: build/uploader.js:1
+msgid "The uploader failed to load."
+msgstr ""
+
+#: build/uploader.js:1
+msgid "Adding to Media Library…"
+msgstr ""
+
+#: build/block/block.json
+msgctxt "block title"
+msgid "Uploadcare Image"
+msgstr ""
+
+#: build/block/block.json
+msgctxt "block description"
+msgid "An image served from the Uploadcare CDN with smart cropping, AI filters and responsive sizes."
+msgstr ""
+
+#: build/block/block.json
+msgctxt "block keyword"
+msgid "image"
+msgstr ""
+
+#: build/block/block.json
+msgctxt "block keyword"
+msgid "photo"
+msgstr ""
+
+#: build/block/block.json
+msgctxt "block keyword"
+msgid "cdn"
+msgstr ""
+
+#: build/block/block.json
+msgctxt "block keyword"
+msgid "uploadcare"
+msgstr ""
+
+#: build/block/block.json
+msgctxt "block keyword"
+msgid "crop"
+msgstr ""
