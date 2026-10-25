@@ -137,4 +137,18 @@ class DeliveryTest extends Test_Case {
 		}
 		$this->assertGreaterThan( 5, $checked, 'Expected the full URL, srcset candidates and a crop to be checked.' );
 	}
+
+	public function test_rest_lists_cdn_sizes_for_images_without_local_thumbnails() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$id    = $this->make_linked_image();
+		$sizes = rest_do_request( new \WP_REST_Request( 'GET', '/wp/v2/media/' . $id ) )->get_data()['media_details']['sizes'];
+		foreach ( array( 'thumbnail', 'medium', 'large', 'full' ) as $size ) {
+			$this->assertArrayHasKey( $size, $sizes );
+			$this->assertStringStartsWith( 'https://ucarecdn.com/', $sizes[ $size ]['source_url'] );
+		}
+		$this->assertSame( array( 150, 150 ), array( $sizes['thumbnail']['width'], $sizes['thumbnail']['height'] ) );
+		$this->assertSame( array( 1024, 640 ), array( $sizes['large']['width'], $sizes['large']['height'] ) );
+		// 1600px wide: the 2048 size would only repeat the full image.
+		$this->assertArrayNotHasKey( '2048x2048', $sizes );
+	}
 }

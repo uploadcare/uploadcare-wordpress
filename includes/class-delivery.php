@@ -79,6 +79,7 @@ class Delivery {
 		add_filter( 'wp_content_img_tag', array( $this, 'filter_content_img_tag' ), 20, 3 );
 		add_filter( 'wp_get_attachment_image_attributes', array( $this, 'filter_image_attributes' ), 20, 3 );
 		add_filter( 'wp_resource_hints', array( $this, 'resource_hints' ), 10, 2 );
+		add_filter( 'rest_prepare_attachment', array( $this, 'filter_rest_sizes' ), 10, 2 );
 
 		if ( Settings::get( 'delivery_rewrite_full_page' ) ) {
 			add_action( 'template_redirect', array( $this, 'start_output_buffer' ), 1 );
@@ -527,6 +528,46 @@ class Delivery {
 		}
 		$is_intermediate = ! ( $sized[1] === $ow && $sized[2] === $oh );
 		return array( $sized[0], $sized[1], $sized[2], $is_intermediate );
+	}
+
+	/**
+	 * Filter: REST attachment → list CDN sizes the file has no local thumbnail for.
+	 * The block editor only offers sizes found in media_details.sizes, so without this an image
+	 * uploaded straight to Uploadcare could only be inserted at full size.
+	 *
+	 * @param \WP_REST_Response $response   Response.
+	 * @param \WP_Post          $attachment Attachment.
+	 * @return \WP_REST_Response
+	 */
+	public function filter_rest_sizes( $response, $attachment ) {
+		$id   = (int) $attachment->ID;
+		$data = $response->get_data();
+		if ( ! isset( $data['media_details'] ) || ! is_array( $data['media_details'] ) || ! $this->should_deliver( $id ) || ! $this->is_transformable_image( $id ) ) {
+			return $response;
+		}
+		$sizes = isset( $data['media_details']['sizes'] ) && is_array( $data['media_details']['sizes'] ) ? $data['media_details']['sizes'] : array();
+		$mime  = (string) get_post_mime_type( $id );
+		$file  = $this->filename_for( $id );
+		foreach ( array_merge( array_keys( wp_get_registered_image_subsizes() ), array( 'full' ) ) as $size ) {
+			if ( isset( $sizes[ $size ] ) ) {
+				continue;
+			}
+			$src = $this->filter_image_downsize( false, $id, $size );
+			// Like core, skip sizes that would only repeat the full image.
+			if ( ! $src || ( 'full' !== $size && empty( $src[3] ) ) ) {
+				continue;
+			}
+			$sizes[ $size ] = array(
+				'file'       => $file,
+				'width'      => (int) $src[1],
+				'height'     => (int) $src[2],
+				'mime_type'  => $mime,
+				'source_url' => $src[0],
+			);
+		}
+		$data['media_details']['sizes'] = $sizes;
+		$response->set_data( $data );
+		return $response;
 	}
 
 	/**
