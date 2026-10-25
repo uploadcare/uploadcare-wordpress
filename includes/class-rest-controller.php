@@ -321,6 +321,8 @@ class REST_Controller {
 			'webhookUrl'      => rest_url( self::NS . '/webhook' ),
 			'locales'         => $this->available_locales(),
 			'connected'       => Settings::is_connected(),
+			'mediaTotal'      => (int) Attachments::counts()['total'],
+			'onboarding'      => ! Settings::get( 'onboarding_completed' ) && ! Settings::is_connected(),
 		);
 	}
 

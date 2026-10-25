@@ -103,6 +103,7 @@ class Settings {
 			'webhook_secret'             => '',
 			'debug_log'                  => false,
 			'uninstall_remove_data'      => false,
+			'onboarding_completed'       => false,
 		);
 	}
 
@@ -252,6 +253,7 @@ class Settings {
 			'debug_log',
 			'uninstall_remove_data',
 			'video_adaptive',
+			'onboarding_completed',
 			'video_show_logo',
 			'storage_local_thumbnails',
 		);
