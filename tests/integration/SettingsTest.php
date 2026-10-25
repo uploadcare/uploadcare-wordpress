@@ -1,0 +1,47 @@
+<?php
+/**
+ * Settings sanitizing.
+ *
+ * @package Uploadcare
+ */
+
+namespace Uploadcare\WP\Tests\Integration;
+
+use Uploadcare\WP\Settings;
+
+class SettingsTest extends Test_Case {
+
+	public function test_invalid_values_are_coerced() {
+		$s = Settings::sanitize(
+			array(
+				'delivery_format'      => 'gif',
+				'delivery_quality'     => 'ultra',
+				'uploader_sources'     => array( 'local', 'evil', 'gdrive' ),
+				'delivery_srcset_widths' => '50, 300, abc, 9000, 300, 1200',
+				'cdn_base'             => 'cdn.example.com/',
+				'delivery_custom_ops'  => '../sharp/3',
+				'video_poster_offset'  => '1:30; rm -rf',
+				'webhook_secret'       => str_repeat( 'a', 40 ) . '<>',
+				'public_key'           => ' pub key! ',
+			)
+		);
+		$this->assertSame( 'auto', $s['delivery_format'] );
+		$this->assertSame( 'smart', $s['delivery_quality'] );
+		$this->assertSame( array( 'local', 'gdrive' ), $s['uploader_sources'] );
+		$this->assertSame( '300,1200', $s['delivery_srcset_widths'] );
+		$this->assertSame( 'https://cdn.example.com', $s['cdn_base'] );
+		$this->assertSame( 'sharp/3', $s['delivery_custom_ops'] );
+		$this->assertSame( '0:01', $s['video_poster_offset'] );
+		$this->assertSame( 32, strlen( $s['webhook_secret'] ) );
+		$this->assertSame( 'pubkey', $s['public_key'] );
+	}
+
+	public function test_cdn_base_prefers_custom_then_detected_then_project_subdomain() {
+		Settings::update( array( 'cdn_base' => '', 'cdn_host_detected' => '', 'public_key' => 'demopublickey' ) );
+		$this->assertSame( 'https://1s4oyld5dc.ucarecd.net', Settings::cdn_base() );
+		Settings::update( array( 'cdn_host_detected' => 'https://ucarecdn.com' ) );
+		$this->assertSame( 'https://ucarecdn.com', Settings::cdn_base() );
+		Settings::update( array( 'cdn_base' => 'https://cdn.example.com' ) );
+		$this->assertSame( 'https://cdn.example.com', Settings::cdn_base() );
+	}
+}
