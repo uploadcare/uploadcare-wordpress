@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint, static analysis and JS tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: composer install --no-interaction --no-progress
+      - run: npm ci
+      - name: PHPCS (WordPress Coding Standards + PHPCompatibility 7.4+)
+        run: vendor/bin/phpcs
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+      - name: ESLint
+        run: npx wp-scripts lint-js src
+      - name: JS unit tests
+        run: npm run test:js
+      - name: Build
+        run: |
+          npm run vendor:uploader
+          npm run build
+
+  php-unit:
+    name: PHP unit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.1', '8.3', '8.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+      - run: composer install --no-interaction --no-progress
+      - run: composer test:unit
+
+  integration:
+    name: Integration (WP ${{ matrix.wp }}, PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Oldest supported WordPress on the oldest supported PHP.
+          - wp: '6.4'
+            php: '7.4'
+            phpunit_lib: '~6.4.0'
+          - wp: 'latest'
+            php: '8.3'
+            phpunit_lib: ''
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress_test
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      WP_CORE_DIR: /tmp/wordpress
+      WP_TESTS_DB_HOST: 127.0.0.1:3306
+      WP_TESTS_DB_USER: root
+      WP_TESTS_DB_PASSWORD: root
+      WP_TESTS_DB_NAME: wordpress_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2, wp-cli
+          extensions: mysqli, gd, zip
+      - run: composer install --no-interaction --no-progress
+      - name: Match the WordPress test library to the WordPress version
+        if: matrix.phpunit_lib != ''
+        run: composer require --dev --no-interaction --no-progress -W "wp-phpunit/wp-phpunit:${{ matrix.phpunit_lib }}"
+      - name: Download WordPress ${{ matrix.wp }}
+        run: wp core download --version="${{ matrix.wp }}" --path="$WP_CORE_DIR" --skip-content
+      - run: composer test:integration
+
+  plugin-check:
+    name: WordPress.org Plugin Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Build release contents
+        run: |
+          npm run vendor:uploader
+          npm run build
+          mkdir -p dist/uploadcare
+          rsync -a --exclude-from=.distignore ./ dist/uploadcare/
+      - uses: wordpress/plugin-check-action@v1
+        with:
+          build-dir: dist/uploadcare
+          slug: uploadcare
+          include-experimental: true
+          ignore-warnings: true
