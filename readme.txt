@@ -75,6 +75,10 @@ You can also define keys in wp-config.php:
 
 With the default storage mode, every file also exists locally, so your site keeps working with normal WordPress URLs. If you use "Uploadcare only" mode, restore local copies first from **Media sync** or with `wp uploadcare restore`.
 
+= What happens when I delete the plugin? =
+
+Its settings, API keys, logs and sync queue are removed. Links between your media and Uploadcare files are kept, so reinstalling reconnects everything; you can opt in to removing them under Settings → Advanced. Files on Uploadcare are never deleted.
+
 = Does it change my post content? =
 
 No. URLs are rewritten when a page is rendered. Nothing is written to your posts.

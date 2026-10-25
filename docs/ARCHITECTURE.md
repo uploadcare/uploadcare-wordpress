@@ -19,7 +19,7 @@ and serves every linked image from the Uploadcare CDN with on-the-fly optimizati
 
 ```
 uploadcare.php                 bootstrap, constants
-uninstall.php                  opt-in data removal
+uninstall.php                  runs Uninstaller: settings/keys/logs/queue always, media links on opt-in
 includes/
   class-plugin.php             autoloader + service container
   class-settings.php           single option `uploadcare_settings`, sanitizer, defaults
@@ -36,6 +36,7 @@ includes/
   class-shortcodes.php         [uploadcare] image shortcode
   class-site-health.php        Site Health tests + debug info
   class-legacy-migration.php   v3 meta/option migration
+  class-uninstaller.php        standalone cleanup used by uninstall.php (multisite-aware)
   class-cli.php                `wp uploadcare ...`
   class-log.php                debug log ring buffer
   admin/

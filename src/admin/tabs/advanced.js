@@ -148,15 +148,21 @@ export default function AdvancedTab( { settings: s, update, meta, toast } ) {
 				</div>
 			</Section>
 
-			<Section title={ __( 'Uninstall', 'uploadcare' ) }>
+			<Section
+				title={ __( 'Uninstall', 'uploadcare' ) }
+				description={ __(
+					'Deleting the plugin always removes its settings, API keys, logs and sync queue. Files on Uploadcare are never deleted.',
+					'uploadcare'
+				) }
+			>
 				<ToggleControl
 					__nextHasNoMarginBottom
 					label={ __(
-						'Remove plugin settings and data when the plugin is deleted',
+						'Also remove the links between media and Uploadcare',
 						'uploadcare'
 					) }
 					help={ __(
-						'Files on Uploadcare are never deleted. Data is kept if any media exists only on Uploadcare, so your site cannot lose images.',
+						'Off: reinstalling reconnects your existing images and videos to the CDN. Links are always kept while any file exists only on Uploadcare, so your site cannot lose media.',
 						'uploadcare'
 					) }
 					checked={ s.uninstall_remove_data }
