@@ -20,7 +20,7 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 
 ## Verify against real projects
 
-- [ ] Real upgrade from v3.1.0 with real Uploadcare attachments (migration so far tested with simulated v3 data)
+- [x] Real upgrade from v3.1.0 — `.dev/upgrade-test.sh` installs v3.1.0 from WordPress.org, creates media and posts through v3's own code, upgrades in place and compares every image: PASS (2026-10-25)
 - [ ] Webhooks end to end over public HTTPS (use a tunnel such as cloudflared or ngrok)
 - [ ] Signed uploads in the browser (only the signing endpoint is tested)
 - [ ] Custom CDN domain (CNAME)
@@ -42,7 +42,7 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 
 ## Clean up test data
 
-- [ ] Local site: delete the "UC video test" and "UC render test" posts
+- [ ] Local site: delete the "UC video test" post ("UC render test" only exists on the Docker site)
 - [ ] Uploadcare sample-project: delete the 30 MB synthetic test video (deleting "UC multipart test video" in the Media Library removes it from Uploadcare)
 - [ ] Remove the dev-only `wp-content/mu-plugins/local-macos-dns-fix.php` from the Local site once Local fixes the macOS crash
 - [ ] Stop the Docker test site: `npm run env:stop`
