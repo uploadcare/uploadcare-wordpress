@@ -13,7 +13,14 @@ export const BRAND = {
 
 export function LogoMark( { size = 24, color = 'currentColor', ...props } ) {
 	return (
-		<svg viewBox="0 0 27 27" width={ size } height={ size } aria-hidden="true" focusable="false" { ...props }>
+		<svg
+			viewBox="0 0 27 27"
+			width={ size }
+			height={ size }
+			aria-hidden="true"
+			focusable="false"
+			{ ...props }
+		>
 			<path d={ LOGO_PATH } fill={ color } />
 		</svg>
 	);

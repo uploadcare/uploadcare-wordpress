@@ -12,19 +12,23 @@ import useUploadcareData from '../shared/use-uploadcare-data';
 import './index.scss';
 import './video';
 
-addFilter( 'blocks.registerBlockType', 'uploadcare/core-image-attributes', ( settings, name ) => {
-	if ( name !== 'core/image' ) {
-		return settings;
+addFilter(
+	'blocks.registerBlockType',
+	'uploadcare/core-image-attributes',
+	( settings, name ) => {
+		if ( name !== 'core/image' ) {
+			return settings;
+		}
+		return {
+			...settings,
+			attributes: {
+				...settings.attributes,
+				uploadcareOps: { type: 'string', default: '' },
+				uploadcareTransforms: { type: 'object', default: {} },
+			},
+		};
 	}
-	return {
-		...settings,
-		attributes: {
-			...settings.attributes,
-			uploadcareOps: { type: 'string', default: '' },
-			uploadcareTransforms: { type: 'object', default: {} },
-		},
-	};
-} );
+);
 
 function UploadcareImagePanel( { attributes, setAttributes } ) {
 	const { id, uploadcareTransforms, uploadcareOps } = attributes;
@@ -40,8 +44,16 @@ function UploadcareImagePanel( { attributes, setAttributes } ) {
 	if ( ! ucData.uuid ) {
 		return (
 			<InspectorControls>
-				<PanelBody title={ __( 'Uploadcare', 'uploadcare' ) } initialOpen={ false }>
-					<p>{ __( 'This image is not on Uploadcare yet. It will be synced automatically, or you can sync it from the Media Library.', 'uploadcare' ) }</p>
+				<PanelBody
+					title={ __( 'Uploadcare', 'uploadcare' ) }
+					initialOpen={ false }
+				>
+					<p>
+						{ __(
+							'This image is not on Uploadcare yet. It will be synced automatically, or you can sync it from the Media Library.',
+							'uploadcare'
+						) }
+					</p>
 				</PanelBody>
 			</InspectorControls>
 		);
@@ -52,25 +64,52 @@ function UploadcareImagePanel( { attributes, setAttributes } ) {
 				initialOpen={ !! uploadcareOps }
 				value={ uploadcareTransforms }
 				preview={ uploadcareOps ? preview : '' }
-				onChange={ ( t ) => setAttributes( { uploadcareTransforms: t, uploadcareOps: toOps( t ) } ) }
+				onChange={ ( t ) =>
+					setAttributes( {
+						uploadcareTransforms: t,
+						uploadcareOps: toOps( t ),
+					} )
+				}
 			/>
-			<PanelBody title={ __( 'Uploadcare delivery', 'uploadcare' ) } initialOpen={ false }>
+			<PanelBody
+				title={ __( 'Uploadcare delivery', 'uploadcare' ) }
+				initialOpen={ false }
+			>
 				{ ucData.disabled ? (
 					<Notice status="warning" isDismissible={ false }>
-						{ __( 'This image is served from WordPress, not the CDN.', 'uploadcare' ) }
+						{ __(
+							'This image is served from WordPress, not the CDN.',
+							'uploadcare'
+						) }
 					</Notice>
 				) : (
-					<p>{ __( 'Served from the Uploadcare CDN with automatic format, quality and responsive sizes.', 'uploadcare' ) }</p>
+					<p>
+						{ __(
+							'Served from the Uploadcare CDN with automatic format, quality and responsive sizes.',
+							'uploadcare'
+						) }
+					</p>
 				) }
 				{ uploadcareOps && (
 					<p className="uploadcare-ops-code">
 						<code>{ uploadcareOps }</code>
 					</p>
 				) }
-				{ ucData.dashboard && <ExternalLink href={ ucData.dashboard }>{ __( 'Open in Uploadcare', 'uploadcare' ) }</ExternalLink> }
+				{ ucData.dashboard && (
+					<ExternalLink href={ ucData.dashboard }>
+						{ __( 'Open in Uploadcare', 'uploadcare' ) }
+					</ExternalLink>
+				) }
 				{ ucData.cdnUrl && (
 					<p>
-						<Button variant="link" onClick={ () => navigator.clipboard?.writeText( ucData.cdnUrl ) }>
+						<Button
+							variant="link"
+							onClick={ () =>
+								window.navigator.clipboard?.writeText(
+									ucData.cdnUrl
+								)
+							}
+						>
 							{ __( 'Copy original CDN URL', 'uploadcare' ) }
 						</Button>
 					</p>
@@ -87,7 +126,9 @@ addFilter(
 		( BlockEdit ) => ( props ) => (
 			<>
 				<BlockEdit { ...props } />
-				{ props.name === 'core/image' && props.isSelected && <UploadcareImagePanel { ...props } /> }
+				{ props.name === 'core/image' && props.isSelected && (
+					<UploadcareImagePanel { ...props } />
+				) }
 			</>
 		),
 		'withUploadcareImagePanel'
@@ -100,7 +141,10 @@ addFilter(
 	'uploadcare/core-image-canvas-hint',
 	createHigherOrderComponent(
 		( BlockListBlock ) => ( props ) => {
-			if ( props.name !== 'core/image' || ! props.attributes?.uploadcareOps ) {
+			if (
+				props.name !== 'core/image' ||
+				! props.attributes?.uploadcareOps
+			) {
 				return <BlockListBlock { ...props } />;
 			}
 			const t = props.attributes.uploadcareTransforms || {};
@@ -129,8 +173,20 @@ addFilter(
 				'--uc-transform': transforms.join( ' ' ) || 'none',
 				'--uc-ratio': t.crop ? t.crop.replace( ':', '/' ) : 'auto',
 			};
-			const wrapperProps = { ...( props.wrapperProps || {} ), style: { ...( props.wrapperProps?.style || {} ), ...style }, 'data-uploadcare-ops': '1' };
-			return <BlockListBlock { ...props } wrapperProps={ wrapperProps } className={ `${ props.className || '' } has-uploadcare-ops` } />;
+			const wrapperProps = {
+				...( props.wrapperProps || {} ),
+				style: { ...( props.wrapperProps?.style || {} ), ...style },
+				'data-uploadcare-ops': '1',
+			};
+			return (
+				<BlockListBlock
+					{ ...props }
+					wrapperProps={ wrapperProps }
+					className={ `${
+						props.className || ''
+					} has-uploadcare-ops` }
+				/>
+			);
 		},
 		'withUploadcareCanvasHint'
 	)

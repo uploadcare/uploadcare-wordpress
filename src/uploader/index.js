@@ -39,8 +39,14 @@ function themeStyle( el ) {
 	if ( c ) {
 		for ( const scheme of [ 'light', 'dark' ] ) {
 			el.style.setProperty( `--uc-primary-${ scheme }`, c );
-			el.style.setProperty( `--uc-primary-hover-${ scheme }`, `color-mix(in srgb, ${ c } 85%, black)` );
-			el.style.setProperty( `--uc-primary-transparent-${ scheme }`, `color-mix(in srgb, ${ c } 12%, transparent)` );
+			el.style.setProperty(
+				`--uc-primary-hover-${ scheme }`,
+				`color-mix(in srgb, ${ c } 85%, black)`
+			);
+			el.style.setProperty(
+				`--uc-primary-transparent-${ scheme }`,
+				`color-mix(in srgb, ${ c } 12%, transparent)`
+			);
 		}
 	}
 }
@@ -55,7 +61,12 @@ function themeStyle( el ) {
  * @param {HTMLElement} opts.container Where to mount (defaults to a hidden div in body).
  * @return {{ctxName:string, root:HTMLElement, config:HTMLElement, provider:HTMLElement, solution:HTMLElement, destroy:Function}|null} Handles.
  */
-export function createContext( { solution = 'regular', headless = false, overrides = {}, container } = {} ) {
+export function createContext( {
+	solution = 'regular',
+	headless = false,
+	overrides = {},
+	container,
+} = {} ) {
 	if ( ! defineOnce() ) {
 		return null;
 	}
@@ -79,12 +90,17 @@ export function createContext( { solution = 'regular', headless = false, overrid
 		config[ k ] = v;
 	} );
 	if ( cfg.metadata ) {
-		config.metadata = () => ( { wp_site: cfg.site || '', wp_source: 'wordpress' } );
+		config.metadata = () => ( {
+			wp_site: cfg.site || '',
+			wp_source: 'wordpress',
+		} );
 	}
 	if ( cfg.secureUploads ) {
 		config.secureUploadsSignatureResolver = async () => {
 			try {
-				return await apiFetch( { path: `/${ cfg.restNamespace }/signature` } );
+				return await apiFetch( {
+					path: `/${ cfg.restNamespace }/signature`,
+				} );
 			} catch ( e ) {
 				return null;
 			}
@@ -110,7 +126,7 @@ export function createContext( { solution = 'regular', headless = false, overrid
  * @return {Promise<Object>} API.
  */
 export async function getApi( provider ) {
-	await customElements.whenDefined( 'uc-upload-ctx-provider' );
+	await window.customElements.whenDefined( 'uc-upload-ctx-provider' );
 	// The provider needs a tick to initialise its context.
 	for ( let i = 0; i < 20; i++ ) {
 		try {
@@ -132,7 +148,9 @@ export async function getApi( provider ) {
  */
 export function toFiles( entries ) {
 	return ( entries || [] )
-		.filter( ( e ) => e && e.uuid && ( e.status === 'success' || e.isSuccess ) )
+		.filter(
+			( e ) => e && e.uuid && ( e.status === 'success' || e.isSuccess )
+		)
 		.map( ( e ) => ( {
 			uuid: e.uuid,
 			cdnUrl: e.cdnUrl,
@@ -141,7 +159,8 @@ export function toFiles( entries ) {
 			fileInfo: e.fileInfo
 				? {
 						uuid: e.uuid,
-						original_filename: e.fileInfo.originalFilename || e.name,
+						original_filename:
+							e.fileInfo.originalFilename || e.name,
 						size: e.fileInfo.size || e.size,
 						mime_type: e.fileInfo.mimeType || e.mimeType,
 						is_image: !! e.fileInfo.isImage,
@@ -179,9 +198,15 @@ export function createAttachments( files, postId = 0 ) {
  */
 export function open( { overrides = {}, postId = 0 } = {} ) {
 	return new Promise( ( resolve, reject ) => {
-		const ctx = createContext( { solution: 'regular', headless: true, overrides } );
+		const ctx = createContext( {
+			solution: 'regular',
+			headless: true,
+			overrides,
+		} );
 		if ( ! ctx ) {
-			reject( new Error( __( 'The uploader failed to load.', 'uploadcare' ) ) );
+			reject(
+				new Error( __( 'The uploader failed to load.', 'uploadcare' ) )
+			);
 			return;
 		}
 		let settled = false;
@@ -191,9 +216,15 @@ export function open( { overrides = {}, postId = 0 } = {} ) {
 			}
 			settled = true;
 			try {
-				const res = await createAttachments( toFiles( entries ), postId );
+				const res = await createAttachments(
+					toFiles( entries ),
+					postId
+				);
 				if ( res.errors?.length ) {
-					notify( res.errors.map( ( e ) => e.message ).join( ' ' ), 'error' );
+					notify(
+						res.errors.map( ( e ) => e.message ).join( ' ' ),
+						'error'
+					);
 				}
 				resolve( res.attachments || [] );
 			} catch ( e ) {
@@ -205,7 +236,9 @@ export function open( { overrides = {}, postId = 0 } = {} ) {
 		};
 		getApi( ctx.provider )
 			.then( ( api ) => {
-				ctx.provider.addEventListener( 'done-click', ( e ) => finish( e.detail?.successEntries || e.detail?.allEntries ) );
+				ctx.provider.addEventListener( 'done-click', ( e ) =>
+					finish( e.detail?.successEntries || e.detail?.allEntries )
+				);
 				ctx.provider.addEventListener( 'modal-close', ( e ) => {
 					if ( e.detail?.hasActiveModals ) {
 						return;
@@ -216,7 +249,10 @@ export function open( { overrides = {}, postId = 0 } = {} ) {
 							return;
 						}
 						const state = api.getOutputCollectionState();
-						if ( state.successCount > 0 && state.uploadingCount === 0 ) {
+						if (
+							state.successCount > 0 &&
+							state.uploadingCount === 0
+						) {
 							finish( [ ...state.successEntries ] );
 						} else {
 							settled = true;
@@ -245,15 +281,23 @@ export function open( { overrides = {}, postId = 0 } = {} ) {
  * @param {Object}      opts.overrides     Overrides.
  * @return {Function} Unmount.
  */
-export function mountInline( container, { onAttachments, onStatus, postId = 0, overrides = {} } = {} ) {
+export function mountInline(
+	container,
+	{ onAttachments, onStatus, postId = 0, overrides = {} } = {}
+) {
 	const ctx = createContext( { solution: 'inline', container, overrides } );
 	if ( ! ctx ) {
-		container.textContent = __( 'The uploader failed to load.', 'uploadcare' );
+		container.textContent = __(
+			'The uploader failed to load.',
+			'uploadcare'
+		);
 		return () => {};
 	}
 	const handled = new Set();
 	const process = async ( entries ) => {
-		const fresh = toFiles( entries ).filter( ( f ) => ! handled.has( f.uuid ) );
+		const fresh = toFiles( entries ).filter(
+			( f ) => ! handled.has( f.uuid )
+		);
 		if ( ! fresh.length ) {
 			return;
 		}
@@ -261,7 +305,11 @@ export function mountInline( container, { onAttachments, onStatus, postId = 0, o
 		onStatus?.( __( 'Adding to Media Library…', 'uploadcare' ) );
 		try {
 			const res = await createAttachments( fresh, postId );
-			onStatus?.( res.errors?.length ? res.errors.map( ( e ) => e.message ).join( ' ' ) : '' );
+			onStatus?.(
+				res.errors?.length
+					? res.errors.map( ( e ) => e.message ).join( ' ' )
+					: ''
+			);
 			onAttachments?.( res.attachments || [] );
 		} catch ( e ) {
 			fresh.forEach( ( f ) => handled.delete( f.uuid ) );
@@ -270,7 +318,9 @@ export function mountInline( container, { onAttachments, onStatus, postId = 0, o
 	};
 	getApi( ctx.provider ).then( ( api ) => {
 		ctx.provider.addEventListener( 'done-click', ( e ) => {
-			process( e.detail?.successEntries ).then( () => api.removeAllFiles() );
+			process( e.detail?.successEntries ).then( () =>
+				api.removeAllFiles()
+			);
 		} );
 		ctx.provider.addEventListener( 'common-upload-success', ( e ) => {
 			// Inline mode: add files as soon as the batch finishes, no Done click needed.
@@ -284,15 +334,23 @@ export function mountInline( container, { onAttachments, onStatus, postId = 0, o
  * Lightweight notice helper usable on any admin screen.
  *
  * @param {string} message
- * @param {string} type 'success'|'error'|'info'
+ * @param {string} type    'success'|'error'|'info'
  */
 export function notify( message, type = 'info' ) {
 	if ( ! message ) {
 		return;
 	}
 	const notices = window.wp?.data?.dispatch?.( 'core/notices' );
-	if ( notices && document.querySelector( '.block-editor, .edit-post-layout, .editor-editor-interface' ) ) {
-		notices.createNotice( type, message, { type: 'snackbar', isDismissible: true } );
+	if (
+		notices &&
+		document.querySelector(
+			'.block-editor, .edit-post-layout, .editor-editor-interface'
+		)
+	) {
+		notices.createNotice( type, message, {
+			type: 'snackbar',
+			isDismissible: true,
+		} );
 		return;
 	}
 	const el = document.createElement( 'div' );
@@ -306,4 +364,13 @@ export function notify( message, type = 'info' ) {
 
 export const config = cfg;
 
-window.uploadcareWP = { open, mountInline, createAttachments, createContext, getApi, toFiles, notify, config: cfg };
+window.uploadcareWP = {
+	open,
+	mountInline,
+	createAttachments,
+	createContext,
+	getApi,
+	toFiles,
+	notify,
+	config: cfg,
+};

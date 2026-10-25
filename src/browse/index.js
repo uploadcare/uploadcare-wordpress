@@ -1,9 +1,20 @@
-import { createRoot, useEffect, useState, useCallback } from '@wordpress/element';
+import {
+	createRoot,
+	useEffect,
+	useState,
+	useCallback,
+} from '@wordpress/element';
 import domReady from '@wordpress/dom-ready';
 import { __, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
-import { Button, Spinner, Notice, SelectControl, CheckboxControl } from '@wordpress/components';
+import {
+	Button,
+	Spinner,
+	Notice,
+	SelectControl,
+	CheckboxControl,
+} from '@wordpress/components';
 import './index.scss';
 
 const sizeFmt = ( b ) => {
@@ -34,8 +45,16 @@ function Browse() {
 			setLoading( true );
 			setError( '' );
 			try {
-				const res = await apiFetch( { path: addQueryArgs( '/uploadcare/v1/files', { next: cursor, type, limit: 60 } ) } );
-				setItems( ( prev ) => ( cursor ? [ ...prev, ...res.items ] : res.items ) );
+				const res = await apiFetch( {
+					path: addQueryArgs( '/uploadcare/v1/files', {
+						next: cursor,
+						type,
+						limit: 60,
+					} ),
+				} );
+				setItems( ( prev ) =>
+					cursor ? [ ...prev, ...res.items ] : res.items
+				);
 				setNext( res.next );
 			} catch ( e ) {
 				setError( e.message );
@@ -69,13 +88,33 @@ function Browse() {
 			const uuids = [ ...selected ];
 			let created = 0;
 			for ( let i = 0; i < uuids.length; i += 20 ) {
-				const res = await apiFetch( { path: '/uploadcare/v1/files/import', method: 'POST', data: { uuids: uuids.slice( i, i + 20 ) } } );
+				const res = await apiFetch( {
+					path: '/uploadcare/v1/files/import',
+					method: 'POST',
+					data: { uuids: uuids.slice( i, i + 20 ) },
+				} );
 				created += res.created;
-				const byUuid = Object.fromEntries( res.attachments.map( ( a ) => [ a.uploadcare?.uuid, a.id ] ) );
-				setItems( ( prev ) => prev.map( ( it ) => ( byUuid[ it.uuid ] ? { ...it, attachment: byUuid[ it.uuid ] } : it ) ) );
+				const byUuid = Object.fromEntries(
+					res.attachments.map( ( a ) => [ a.uploadcare?.uuid, a.id ] )
+				);
+				setItems( ( prev ) =>
+					prev.map( ( it ) =>
+						byUuid[ it.uuid ]
+							? { ...it, attachment: byUuid[ it.uuid ] }
+							: it
+					)
+				);
 			}
 			setSelected( new Set() );
-			setMessage( sprintf( /* translators: %d: number of files */ __( '%d files imported into the Media Library.', 'uploadcare' ), created ) );
+			setMessage(
+				sprintf(
+					/* translators: %d: number of files */ __(
+						'%d files imported into the Media Library.',
+						'uploadcare'
+					),
+					created
+				)
+			);
 		} catch ( e ) {
 			setError( e.message );
 		} finally {
@@ -95,12 +134,23 @@ function Browse() {
 	return (
 		<div className="uploadcare-browse">
 			<div className="uploadcare-browse__header">
-				<h1 className="wp-heading-inline">{ __( 'Uploadcare files', 'uploadcare' ) }</h1>
-				<Button variant="secondary" onClick={ upload } __next40pxDefaultSize>
+				<h1 className="wp-heading-inline">
+					{ __( 'Uploadcare files', 'uploadcare' ) }
+				</h1>
+				<Button
+					variant="secondary"
+					onClick={ upload }
+					__next40pxDefaultSize
+				>
 					{ __( 'Upload', 'uploadcare' ) }
 				</Button>
 			</div>
-			<p className="description">{ __( 'Files stored in your Uploadcare project. Import them to use in posts; they stay on Uploadcare and are served from the CDN.', 'uploadcare' ) }</p>
+			<p className="description">
+				{ __(
+					'Files stored in your Uploadcare project. Import them to use in posts; they stay on Uploadcare and are served from the CDN.',
+					'uploadcare'
+				) }
+			</p>
 			<div className="uploadcare-browse__toolbar">
 				<SelectControl
 					__nextHasNoMarginBottom
@@ -108,18 +158,47 @@ function Browse() {
 					hideLabelFromVision
 					value={ type }
 					options={ [
-						{ label: __( 'All files', 'uploadcare' ), value: 'all' },
+						{
+							label: __( 'All files', 'uploadcare' ),
+							value: 'all',
+						},
 						{ label: __( 'Images', 'uploadcare' ), value: 'image' },
 						{ label: __( 'Video', 'uploadcare' ), value: 'video' },
-						{ label: __( 'Documents', 'uploadcare' ), value: 'document' },
+						{
+							label: __( 'Documents', 'uploadcare' ),
+							value: 'document',
+						},
 					] }
 					onChange={ setType }
 				/>
-				<Button variant="tertiary" onClick={ () => setSelected( new Set( importable.map( ( i ) => i.uuid ) ) ) } disabled={ ! importable.length } __next40pxDefaultSize>
+				<Button
+					variant="tertiary"
+					onClick={ () =>
+						setSelected(
+							new Set( importable.map( ( i ) => i.uuid ) )
+						)
+					}
+					disabled={ ! importable.length }
+					__next40pxDefaultSize
+				>
 					{ __( 'Select all not imported', 'uploadcare' ) }
 				</Button>
-				<Button variant="primary" onClick={ importSelected } disabled={ ! selected.size || importing } isBusy={ importing } __next40pxDefaultSize>
-					{ selected.size ? sprintf( /* translators: %d: count */ __( 'Import %d selected', 'uploadcare' ), selected.size ) : __( 'Import selected', 'uploadcare' ) }
+				<Button
+					variant="primary"
+					onClick={ importSelected }
+					disabled={ ! selected.size || importing }
+					isBusy={ importing }
+					__next40pxDefaultSize
+				>
+					{ selected.size
+						? sprintf(
+								/* translators: %d: count */ __(
+									'Import %d selected',
+									'uploadcare'
+								),
+								selected.size
+						  )
+						: __( 'Import selected', 'uploadcare' ) }
 				</Button>
 			</div>
 			{ error && (
@@ -134,35 +213,77 @@ function Browse() {
 			) }
 			<ul className="uploadcare-browse__grid">
 				{ items.map( ( it ) => (
-					<li key={ it.uuid } className={ `uploadcare-browse__item${ selected.has( it.uuid ) ? ' is-selected' : '' }${ it.attachment ? ' is-imported' : '' }` }>
-						<button type="button" className="uploadcare-browse__thumb" onClick={ () => ! it.attachment && toggle( it.uuid ) } aria-pressed={ selected.has( it.uuid ) } disabled={ !! it.attachment }>
-							{ it.thumb ? <img src={ it.thumb } alt="" loading="lazy" /> : <span className="uploadcare-browse__ext">{ ( it.name.split( '.' ).pop() || '?' ).toUpperCase() }</span> }
+					<li
+						key={ it.uuid }
+						className={ `uploadcare-browse__item${
+							selected.has( it.uuid ) ? ' is-selected' : ''
+						}${ it.attachment ? ' is-imported' : '' }` }
+					>
+						<button
+							type="button"
+							className="uploadcare-browse__thumb"
+							onClick={ () =>
+								! it.attachment && toggle( it.uuid )
+							}
+							aria-pressed={ selected.has( it.uuid ) }
+							disabled={ !! it.attachment }
+						>
+							{ it.thumb ? (
+								<img src={ it.thumb } alt="" loading="lazy" />
+							) : (
+								<span className="uploadcare-browse__ext">
+									{ (
+										it.name.split( '.' ).pop() || '?'
+									).toUpperCase() }
+								</span>
+							) }
 						</button>
 						<div className="uploadcare-browse__meta">
-							{ ! it.attachment && <CheckboxControl __nextHasNoMarginBottom label={ it.name } checked={ selected.has( it.uuid ) } onChange={ () => toggle( it.uuid ) } /> }
+							{ ! it.attachment && (
+								<CheckboxControl
+									__nextHasNoMarginBottom
+									label={ it.name }
+									checked={ selected.has( it.uuid ) }
+									onChange={ () => toggle( it.uuid ) }
+								/>
+							) }
 							{ it.attachment ? (
 								<>
-									<span className="uploadcare-browse__name" title={ it.name }>
+									<span
+										className="uploadcare-browse__name"
+										title={ it.name }
+									>
 										{ it.name }
 									</span>
-									<a href={ `post.php?post=${ it.attachment }&action=edit` } className="uploadcare-badge uploadcare-badge--synced">
+									<a
+										href={ `post.php?post=${ it.attachment }&action=edit` }
+										className="uploadcare-badge uploadcare-badge--synced"
+									>
 										{ __( 'In library', 'uploadcare' ) }
 									</a>
 								</>
 							) : null }
 							<span className="uploadcare-browse__size">
 								{ sizeFmt( it.size ) }
-								{ it.width ? ` · ${ it.width }×${ it.height }` : '' }
+								{ it.width
+									? ` · ${ it.width }×${ it.height }`
+									: '' }
 							</span>
 						</div>
 					</li>
 				) ) }
 			</ul>
 			{ loading && <Spinner /> }
-			{ ! loading && ! items.length && ! error && <p>{ __( 'No files found.', 'uploadcare' ) }</p> }
+			{ ! loading && ! items.length && ! error && (
+				<p>{ __( 'No files found.', 'uploadcare' ) }</p>
+			) }
 			{ next && ! loading && (
 				<p>
-					<Button variant="secondary" onClick={ () => load( next ) } __next40pxDefaultSize>
+					<Button
+						variant="secondary"
+						onClick={ () => load( next ) }
+						__next40pxDefaultSize
+					>
 						{ __( 'Load more', 'uploadcare' ) }
 					</Button>
 				</p>

@@ -16,7 +16,9 @@ function Stat( { label, value, hint } ) {
 export default function Dashboard() {
 	const [ data, setData ] = useState( null );
 	useEffect( () => {
-		api.get( '/dashboard' ).then( setData ).catch( () => setData( false ) );
+		api.get( '/dashboard' )
+			.then( setData )
+			.catch( () => setData( false ) );
 	}, [] );
 	if ( data === null ) {
 		return <Spinner />;
@@ -25,13 +27,40 @@ export default function Dashboard() {
 		return null;
 	}
 	const { media, queue } = data;
-	const pct = media.total ? Math.round( ( media.synced / media.total ) * 100 ) : 0;
+	const pct = media.total
+		? Math.round( ( media.synced / media.total ) * 100 )
+		: 0;
 	return (
 		<div className="uploadcare-dashboard">
-			<Stat label={ __( 'Media on Uploadcare', 'uploadcare' ) } value={ `${ pct }%` } hint={ sprintf( /* translators: 1: synced, 2: total */ __( '%1$d of %2$d files', 'uploadcare' ), media.synced, media.total ) } />
-			<Stat label={ __( 'Waiting to sync', 'uploadcare' ) } value={ queue.pending } />
-			<Stat label={ __( 'Sync errors', 'uploadcare' ) } value={ media.error } />
-			<Stat label={ __( 'CDN delivery', 'uploadcare' ) } value={ data.delivery ? __( 'On', 'uploadcare' ) : __( 'Off', 'uploadcare' ) } hint={ data.cdnBase.replace( /^https?:\/\//, '' ) } />
+			<Stat
+				label={ __( 'Media on Uploadcare', 'uploadcare' ) }
+				value={ `${ pct }%` }
+				hint={ sprintf(
+					/* translators: 1: synced, 2: total */ __(
+						'%1$d of %2$d files',
+						'uploadcare'
+					),
+					media.synced,
+					media.total
+				) }
+			/>
+			<Stat
+				label={ __( 'Waiting to sync', 'uploadcare' ) }
+				value={ queue.pending }
+			/>
+			<Stat
+				label={ __( 'Sync errors', 'uploadcare' ) }
+				value={ media.error }
+			/>
+			<Stat
+				label={ __( 'CDN delivery', 'uploadcare' ) }
+				value={
+					data.delivery
+						? __( 'On', 'uploadcare' )
+						: __( 'Off', 'uploadcare' )
+				}
+				hint={ data.cdnBase.replace( /^https?:\/\//, '' ) }
+			/>
 		</div>
 	);
 }

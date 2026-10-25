@@ -20,7 +20,9 @@ if ( media && UC ) {
 		if ( ! attachments.length ) {
 			return;
 		}
-		const models = attachments.map( ( a ) => media.model.Attachment.create( a ) );
+		const models = attachments.map( ( a ) =>
+			media.model.Attachment.create( a )
+		);
 		const state = frame.state();
 		const library = state?.get?.( 'library' );
 		const selection = state?.get?.( 'selection' );
@@ -38,7 +40,10 @@ if ( media && UC ) {
 			frame.content.mode( 'browse' );
 		}
 		// Refresh any other open library collections (e.g. grid mode).
-		media.frames?.browse?.state?.()?.get?.( 'library' )?.add?.( models, { at: 0 } );
+		media.frames?.browse
+			?.state?.()
+			?.get?.( 'library' )
+			?.add?.( models, { at: 0 } );
 	};
 
 	/** Inline uploader view rendered inside the modal. */
@@ -55,7 +60,11 @@ if ( media && UC ) {
 			const library = this.controller.state()?.get?.( 'library' );
 			const type = library?.props?.get?.( 'type' );
 			const overrides = {};
-			if ( type === 'image' || ( Array.isArray( type ) && type.every( ( t ) => String( t ).startsWith( 'image' ) ) ) ) {
+			if (
+				type === 'image' ||
+				( Array.isArray( type ) &&
+					type.every( ( t ) => String( t ).startsWith( 'image' ) ) )
+			) {
 				overrides.imgOnly = true;
 			}
 			const multiple = this.controller.state()?.get?.( 'multiple' );
@@ -68,7 +77,8 @@ if ( media && UC ) {
 				onStatus: ( text ) => {
 					status.textContent = text || '';
 				},
-				onAttachments: ( attachments ) => injectIntoFrame( this.controller, attachments ),
+				onAttachments: ( attachments ) =>
+					injectIntoFrame( this.controller, attachments ),
 			} );
 			return this;
 		},
@@ -78,7 +88,9 @@ if ( media && UC ) {
 		},
 	} );
 
-	const tabLabel = cfg.replaceCore ? __( 'Upload files', 'uploadcare' ) : __( 'Uploadcare', 'uploadcare' );
+	const tabLabel = cfg.replaceCore
+		? __( 'Upload files', 'uploadcare' )
+		: __( 'Uploadcare', 'uploadcare' );
 	const renderTab = function () {
 		this.$el?.removeClass?.( 'hide-toolbar' );
 		this.content.set( new UploadcareView( { controller: this } ) );
@@ -121,9 +133,17 @@ if ( media && UC ) {
 					priority,
 				} );
 				this.filters = {
-					all: make( __( 'All Uploadcare statuses', 'uploadcare' ), '', 10 ),
+					all: make(
+						__( 'All Uploadcare statuses', 'uploadcare' ),
+						'',
+						10
+					),
 					synced: make( __( 'Synced', 'uploadcare' ), 'synced', 20 ),
-					pending: make( __( 'Syncing', 'uploadcare' ), 'pending', 30 ),
+					pending: make(
+						__( 'Syncing', 'uploadcare' ),
+						'pending',
+						30
+					),
 					error: make( __( 'Error', 'uploadcare' ), 'error', 40 ),
 					none: make( __( 'Not synced', 'uploadcare' ), 'none', 50 ),
 				};
@@ -133,18 +153,30 @@ if ( media && UC ) {
 		const origToolbar = Browser.prototype.createToolbar;
 		Browser.prototype.createToolbar = function () {
 			origToolbar.apply( this, arguments );
-			if ( this.options.filters && this.controller?.isModeActive?.( 'grid' ) ) {
+			if (
+				this.options.filters &&
+				this.controller?.isModeActive?.( 'grid' )
+			) {
 				this.toolbar.set(
 					'uploadcareFilterLabel',
 					new media.view.Label( {
-						value: __( 'Filter by Uploadcare status', 'uploadcare' ),
-						attributes: { for: 'media-attachment-uploadcare-filter' },
+						value: __(
+							'Filter by Uploadcare status',
+							'uploadcare'
+						),
+						attributes: {
+							for: 'media-attachment-uploadcare-filter',
+						},
 						priority: -74,
 					} ).render()
 				);
 				this.toolbar.set(
 					'uploadcareFilter',
-					new StatusFilter( { controller: this.controller, model: this.collection.props, priority: -74 } ).render()
+					new StatusFilter( {
+						controller: this.controller,
+						model: this.collection.props,
+						priority: -74,
+					} ).render()
 				);
 			}
 		};
@@ -155,7 +187,10 @@ if ( media && UC ) {
 	/* ---------------------------------------------------------------- */
 	const addHeaderButton = () => {
 		const anchor = document.querySelector( '.wrap .page-title-action' );
-		if ( ! anchor || document.querySelector( '.uploadcare-page-title-action' ) ) {
+		if (
+			! anchor ||
+			document.querySelector( '.uploadcare-page-title-action' )
+		) {
 			return;
 		}
 		const btn = document.createElement( 'button' );
@@ -178,8 +213,14 @@ if ( media && UC ) {
 				}
 				UC.notify(
 					attachments.length === 1
-						? __( '1 file added to the Media Library.', 'uploadcare' )
-						: `${ attachments.length } ${ __( 'files added to the Media Library.', 'uploadcare' ) }`,
+						? __(
+								'1 file added to the Media Library.',
+								'uploadcare'
+						  )
+						: `${ attachments.length } ${ __(
+								'files added to the Media Library.',
+								'uploadcare'
+						  ) }`,
 					'success'
 				);
 			} catch ( e ) {
@@ -193,7 +234,8 @@ if ( media && UC ) {
 		if ( cfg.connected && cfg.canBrowse ) {
 			const browse = document.createElement( 'a' );
 			browse.href = cfg.browseUrl;
-			browse.className = 'button uploadcare-page-title-action uploadcare-page-title-action--browse';
+			browse.className =
+				'button uploadcare-page-title-action uploadcare-page-title-action--browse';
 			browse.textContent = __( 'Import from Uploadcare', 'uploadcare' );
 			btn.insertAdjacentElement( 'afterend', browse );
 		}
@@ -207,7 +249,7 @@ if ( media && UC ) {
 		}
 		e.preventDefault();
 		const url = link.getAttribute( 'data-url' );
-		navigator.clipboard?.writeText( url ).then(
+		window.navigator.clipboard?.writeText( url ).then(
 			() => UC.notify( __( 'CDN URL copied.', 'uploadcare' ), 'success' ),
 			() => window.prompt( __( 'Copy the CDN URL:', 'uploadcare' ), url ) // eslint-disable-line no-alert
 		);

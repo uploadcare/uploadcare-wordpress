@@ -19,7 +19,9 @@ export default function usePreview( id, ops, width = 560 ) {
 		}
 		let cancelled = false;
 		const t = setTimeout( () => {
-			apiFetch( { path: addQueryArgs( '/uploadcare/v1/url', { id, ops, width } ) } )
+			apiFetch( {
+				path: addQueryArgs( '/uploadcare/v1/url', { id, ops, width } ),
+			} )
 				.then( ( res ) => ! cancelled && setUrl( res.url ) )
 				.catch( () => ! cancelled && setUrl( '' ) );
 		}, 300 );

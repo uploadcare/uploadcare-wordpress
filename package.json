@@ -13,12 +13,14 @@
     "vendor:uploader": "node bin/copy-uploader.mjs",
     "zip": "bash bin/make-zip.sh",
     "env:start": "docker compose -f .dev/docker-compose.yml up -d",
-    "env:stop": "docker compose -f .dev/docker-compose.yml down"
+    "env:stop": "docker compose -f .dev/docker-compose.yml down",
+    "test:js": "wp-scripts test-unit-js"
   },
   "devDependencies": {
     "@wordpress/dom-ready": "^5.0.0",
     "@wordpress/scripts": "^30.0.0",
-    "@wordpress/server-side-render": "^7.0.0"
+    "@wordpress/server-side-render": "^7.0.0",
+    "typescript": "^5.9.3"
   },
   "dependencies": {
     "@uploadcare/file-uploader": "^1.35.1",

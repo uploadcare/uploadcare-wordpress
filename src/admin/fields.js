@@ -7,12 +7,22 @@ export function Section( { title, description, children, footer } ) {
 				<CardHeader>
 					<div>
 						<h2 className="uploadcare-section__title">{ title }</h2>
-						{ description && <p className="uploadcare-section__desc">{ description }</p> }
+						{ description && (
+							<p className="uploadcare-section__desc">
+								{ description }
+							</p>
+						) }
 					</div>
 				</CardHeader>
 			) }
-			<CardBody className="uploadcare-section__body">{ children }</CardBody>
-			{ footer && <CardBody className="uploadcare-section__footer">{ footer }</CardBody> }
+			<CardBody className="uploadcare-section__body">
+				{ children }
+			</CardBody>
+			{ footer && (
+				<CardBody className="uploadcare-section__footer">
+					{ footer }
+				</CardBody>
+			) }
 		</Card>
 	);
 }
