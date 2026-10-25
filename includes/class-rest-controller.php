@@ -374,46 +374,13 @@ class REST_Controller {
 		}
 		$project = $api->get_project();
 		if ( ! is_wp_error( $project ) ) {
-			Settings::update(
-				array(
-					'project_name'      => isset( $project['name'] ) ? $project['name'] : '',
-					'cdn_host_detected' => $this->detect_cdn_host( $api ),
-				)
-			);
+			$updates = array( 'project_name' => isset( $project['name'] ) ? $project['name'] : '' );
+			$host    = Settings::detect_cdn_host( $api );
+			if ( '' !== $host ) {
+				$updates['cdn_host_detected'] = $host; // Keep the previous host if detection couldn't run.
+			}
+			Settings::update( $updates );
 		}
-	}
-
-	/**
-	 * Detect the project's delivery host.
-	 *
-	 * Projects can serve from a custom CNAME, their own *.ucarecd.net subdomain, or the legacy ucarecdn.com.
-	 * Not every project serves from its subdomain, so probe it with a real file before choosing it.
-	 *
-	 * @param API_Client $api Client.
-	 * @return string
-	 */
-	private function detect_cdn_host( API_Client $api ) {
-		$prefixed = CDN_URL::default_base_for_key( $api->public_key() );
-		$list     = $api->list_files( array( 'limit' => 1 ) );
-		if ( is_wp_error( $list ) || empty( $list['results'][0]['uuid'] ) ) {
-			return $prefixed; // No files to probe; new projects serve from the subdomain.
-		}
-		$file     = $list['results'][0];
-		$reported = ! empty( $file['original_file_url'] ) ? (string) wp_parse_url( $file['original_file_url'], PHP_URL_HOST ) : '';
-		if ( $reported && ! CDN_URL::is_uploadcare_host( $reported ) ) {
-			return 'https://' . $reported; // Custom CNAME.
-		}
-		$probe = wp_remote_head(
-			$prefixed . '/' . $file['uuid'] . '/',
-			array(
-				'timeout'     => 10,
-				'redirection' => 2,
-			)
-		);
-		if ( ! is_wp_error( $probe ) && 200 === (int) wp_remote_retrieve_response_code( $probe ) ) {
-			return $prefixed;
-		}
-		return $reported ? 'https://' . $reported : CDN_URL::DEFAULT_HOST;
 	}
 
 	/**
@@ -441,7 +408,7 @@ class REST_Controller {
 			'ok'            => true,
 			'project'       => isset( $project['name'] ) ? $project['name'] : '',
 			'autostore'     => ! empty( $project['autostore_enabled'] ),
-			'cdnHost'       => $this->detect_cdn_host( $api ),
+			'cdnHost'       => Settings::detect_cdn_host( $api ) ?: CDN_URL::DEFAULT_HOST,
 			'projectCdn'    => CDN_URL::default_base_for_key( $pub ),
 			'collaborators' => isset( $project['collaborators'] ) ? count( (array) $project['collaborators'] ) : 0,
 		);

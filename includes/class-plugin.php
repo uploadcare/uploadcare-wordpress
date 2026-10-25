@@ -118,6 +118,7 @@ final class Plugin {
 		}
 		Legacy_Migration::maybe_migrate_from_v3();
 		Sync::ensure_table();
+		Settings::ensure_cdn_host();
 		update_option( 'uploadcare_version', UPLOADCARE_VERSION );
 	}
 

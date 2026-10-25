@@ -361,9 +361,65 @@ class Settings {
 		if ( ! empty( $s['cdn_host_detected'] ) ) {
 			return $s['cdn_host_detected'];
 		}
-		if ( ! empty( $s['public_key'] ) ) {
-			return CDN_URL::default_base_for_key( $s['public_key'] );
-		}
+		// Not verified yet: ucarecdn.com serves every project created before September 2025, so it
+		// is the safe default. Connecting (or ensure_cdn_host()) verifies the real host.
 		return CDN_URL::DEFAULT_HOST;
+	}
+
+	/**
+	 * Work out which CDN host serves this project's files.
+	 *
+	 * Order: a custom CNAME reported by Uploadcare; the project's *.ucarecd.net subdomain, but only
+	 * if a real file loads from it; otherwise the host Uploadcare reports (ucarecdn.com for older
+	 * projects). Never switches an older project to a host that doesn't serve its files.
+	 *
+	 * @param API_Client $api Client.
+	 * @return string Host with scheme, or '' when it can't be determined (e.g. network error).
+	 */
+	public static function detect_cdn_host( API_Client $api ) {
+		$prefixed = CDN_URL::default_base_for_key( $api->public_key() );
+		$list     = $api->list_files( array( 'limit' => 1 ) );
+		if ( is_wp_error( $list ) ) {
+			return '';
+		}
+		if ( empty( $list['results'][0]['uuid'] ) ) {
+			return $prefixed; // No files yet: projects with no files are new projects.
+		}
+		$file     = $list['results'][0];
+		$reported = ! empty( $file['original_file_url'] ) ? (string) wp_parse_url( $file['original_file_url'], PHP_URL_HOST ) : '';
+		if ( $reported && ! CDN_URL::is_uploadcare_host( $reported ) ) {
+			return 'https://' . $reported; // Custom CNAME.
+		}
+		$probe = wp_remote_head(
+			$prefixed . '/' . $file['uuid'] . '/',
+			array(
+				'timeout'     => 10,
+				'redirection' => 2,
+			)
+		);
+		if ( ! is_wp_error( $probe ) && 200 === (int) wp_remote_retrieve_response_code( $probe ) ) {
+			return $prefixed;
+		}
+		return $reported ? 'https://' . $reported : CDN_URL::DEFAULT_HOST;
+	}
+
+	/**
+	 * Verify and store the CDN host once for connected sites that don't have one yet
+	 * (e.g. keys set in wp-config.php). Upgrades from v3 already carry the host v3 used.
+	 */
+	public static function ensure_cdn_host() {
+		$s = self::get_all();
+		if ( ! self::is_connected() || ! empty( $s['cdn_base'] ) || ! empty( $s['cdn_host_detected'] ) ) {
+			return;
+		}
+		if ( get_transient( 'uploadcare_cdn_detect_wait' ) ) {
+			return; // Last attempt failed recently; don't retry on every request.
+		}
+		$host = self::detect_cdn_host( API_Client::from_settings() );
+		if ( '' === $host ) {
+			set_transient( 'uploadcare_cdn_detect_wait', 1, HOUR_IN_SECONDS );
+			return;
+		}
+		self::update( array( 'cdn_host_detected' => $host ) );
 	}
 }
