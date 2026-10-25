@@ -202,12 +202,20 @@ function Browse() {
 				</Button>
 			</div>
 			{ error && (
-				<Notice status="error" onRemove={ () => setError( '' ) }>
+				<Notice
+					className="uploadcare-browse__notice"
+					status="error"
+					onRemove={ () => setError( '' ) }
+				>
 					{ error }
 				</Notice>
 			) }
 			{ message && (
-				<Notice status="success" onRemove={ () => setMessage( '' ) }>
+				<Notice
+					className="uploadcare-browse__notice"
+					status="success"
+					onRemove={ () => setMessage( '' ) }
+				>
 					{ message }
 				</Notice>
 			) }
