@@ -38,6 +38,7 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 - Full-size images were capped to a square box, so tall images shrank and reported the wrong width and height; sizes over the CDN's 5000px limit could produce broken URLs
 - Images uploaded straight to Uploadcare only offered "Full Size" in the block editor
 - The Browse files screen said "1 files imported"
+- Found while building the image editor: AVIF/WebP delivery returned 400 for sizes over 3000px (the CDN allows 5000px only for explicit JPEG), so tall full-size images and large srcset candidates failed in modern browsers
 
 ## First-run experience
 
