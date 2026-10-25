@@ -346,6 +346,10 @@ class REST_Controller {
 		$known  = array_keys( Settings::defaults() );
 		$values = array_intersect_key( $values, array_flip( $known ) );
 
+		// Webhook state is owned by the webhook setup route. The settings screen keeps a stale copy
+		// (an empty secret right after webhooks are turned on), and saving it would wipe the secret.
+		unset( $values['webhooks_enabled'], $values['webhook_secret'] );
+
 		// Masked secrets coming back from the UI mean "unchanged".
 		foreach ( Settings::secret_keys() as $k ) {
 			if ( isset( $values[ $k ] ) && false !== strpos( (string) $values[ $k ], '•' ) ) {
