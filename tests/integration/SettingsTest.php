@@ -36,8 +36,10 @@ class SettingsTest extends Test_Case {
 		$this->assertSame( 'pubkey', $s['public_key'] );
 	}
 
-	public function test_cdn_base_prefers_custom_then_detected_then_project_subdomain() {
+	public function test_cdn_base_prefers_custom_then_detected_then_safe_default() {
 		Settings::update( array( 'cdn_base' => '', 'cdn_host_detected' => '', 'public_key' => 'demopublickey' ) );
+		$this->assertSame( 'https://ucarecdn.com', Settings::cdn_base(), 'unverified hosts default to ucarecdn.com, which serves older projects' );
+		Settings::update( array( 'cdn_host_detected' => 'https://1s4oyld5dc.ucarecd.net' ) );
 		$this->assertSame( 'https://1s4oyld5dc.ucarecd.net', Settings::cdn_base() );
 		Settings::update( array( 'cdn_host_detected' => 'https://ucarecdn.com' ) );
 		$this->assertSame( 'https://ucarecdn.com', Settings::cdn_base() );
