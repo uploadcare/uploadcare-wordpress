@@ -7,28 +7,93 @@
 	"category": "media",
 	"icon": "format-image",
 	"description": "An image served from the Uploadcare CDN with smart cropping, AI filters and responsive sizes.",
-	"keywords": [ "image", "photo", "cdn", "uploadcare", "crop" ],
+	"keywords": [
+		"image",
+		"photo",
+		"cdn",
+		"uploadcare",
+		"crop"
+	],
 	"textdomain": "uploadcare",
 	"attributes": {
-		"id": { "type": "integer", "default": 0 },
-		"uuid": { "type": "string", "default": "" },
-		"alt": { "type": "string", "default": "" },
-		"caption": { "type": "string", "default": "" },
-		"size": { "type": "string", "default": "large" },
-		"width": { "type": "integer", "default": 0 },
-		"height": { "type": "integer", "default": 0 },
-		"crop": { "type": "string", "default": "" },
-		"ops": { "type": "string", "default": "" },
-		"transforms": { "type": "object", "default": {} },
-		"href": { "type": "string", "default": "" },
-		"loading": { "type": "string", "default": "lazy", "enum": [ "lazy", "eager" ] }
+		"id": {
+			"type": "integer",
+			"default": 0
+		},
+		"uuid": {
+			"type": "string",
+			"default": ""
+		},
+		"alt": {
+			"type": "string",
+			"default": ""
+		},
+		"caption": {
+			"type": "string",
+			"default": ""
+		},
+		"size": {
+			"type": "string",
+			"default": "large"
+		},
+		"width": {
+			"type": "integer",
+			"default": 0
+		},
+		"height": {
+			"type": "integer",
+			"default": 0
+		},
+		"crop": {
+			"type": "string",
+			"default": ""
+		},
+		"ops": {
+			"type": "string",
+			"default": ""
+		},
+		"transforms": {
+			"type": "object",
+			"default": {}
+		},
+		"href": {
+			"type": "string",
+			"default": ""
+		},
+		"loading": {
+			"type": "string",
+			"default": "lazy",
+			"enum": [
+				"lazy",
+				"eager"
+			]
+		},
+		"mediaID": {
+			"type": "number"
+		},
+		"mediaUid": {
+			"type": "string"
+		},
+		"cdnUrlModifiers": {
+			"type": "string"
+		}
 	},
 	"supports": {
-		"align": [ "left", "center", "right", "wide", "full" ],
+		"align": [
+			"left",
+			"center",
+			"right",
+			"wide",
+			"full"
+		],
 		"anchor": true,
 		"html": false,
-		"spacing": { "margin": true },
-		"__experimentalBorder": { "radius": true }
+		"spacing": {
+			"margin": true
+		},
+		"__experimentalBorder": {
+			"radius": true
+		}
 	},
 	"example": {},
 	"editorScript": "file:./index.js",

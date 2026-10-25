@@ -64,38 +64,36 @@ class Blocks {
 	 * @return string
 	 */
 	public function render_core_image( $content, $block ) {
-		$ops = isset( $block['attrs']['uploadcareOps'] ) ? trim( (string) $block['attrs']['uploadcareOps'] ) : '';
-		$id  = isset( $block['attrs']['id'] ) ? (int) $block['attrs']['id'] : 0;
-		if ( '' === $ops || ! $id ) {
+		$id = isset( $block['attrs']['id'] ) ? (int) $block['attrs']['id'] : 0;
+		if ( ! $id ) {
 			return $content;
 		}
 		$delivery = Plugin::instance()->get( 'delivery' );
 		if ( ! $delivery || ! $delivery->enabled() || ! $delivery->should_deliver( $id ) ) {
 			return $content;
 		}
-		$ops  = self::sanitize_ops( $ops );
-		$slug = isset( $block['attrs']['sizeSlug'] ) ? sanitize_key( $block['attrs']['sizeSlug'] ) : 'large';
-		return preg_replace_callback(
+		$ops  = self::sanitize_ops( isset( $block['attrs']['uploadcareOps'] ) ? (string) $block['attrs']['uploadcareOps'] : '' );
+		$slug = isset( $block['attrs']['sizeSlug'] ) ? sanitize_key( $block['attrs']['sizeSlug'] ) : '';
+		return (string) preg_replace_callback(
 			'/<img\b[^>]*>/i',
 			static function ( $m ) use ( $delivery, $id, $ops, $slug ) {
-				// The size class lives on the <figure>; copy it to the <img> so the size is known.
+				// The chosen size lives on the <figure> (size-large etc.); copy it to the <img> so delivery
+				// serves that size instead of the full image. An explicit width attribute wins.
 				$tag = new \WP_HTML_Tag_Processor( $m[0] );
-				if ( $tag->next_tag( array( 'tag_name' => 'img' ) ) && null === $tag->get_attribute( 'width' ) ) {
+				if ( '' !== $slug && $tag->next_tag( array( 'tag_name' => 'img' ) ) && null === $tag->get_attribute( 'width' ) ) {
 					$tag->add_class( 'size-' . $slug );
 				}
-				$img = $tag->get_updated_html();
-				return $delivery->with_ops(
-					$id,
-					$ops,
-					static function () use ( $delivery, $img, $id ) {
-						return $delivery->filter_content_img_tag( $img, 'uploadcare_block', $id );
-					}
-				);
+				$img    = $tag->get_updated_html();
+				$render = static function () use ( $delivery, $img, $id ) {
+					return $delivery->filter_content_img_tag( $img, 'uploadcare_block', $id );
+				};
+				return '' === $ops ? $render() : $delivery->with_ops( $id, $ops, $render );
 			},
 			$content,
 			1
 		);
 	}
+
 
 	/**
 	 * @param string $ops Ops.
@@ -129,12 +127,69 @@ class Blocks {
 				'loading' => 'lazy',
 			)
 		);
+		$a   = self::map_v3_attributes( $a, $attributes );
 		$img = self::render_image_markup( $a );
 		if ( '' === $img ) {
 			return '';
 		}
 		$caption = '' !== trim( (string) $a['caption'] ) ? '<figcaption class="wp-element-caption">' . wp_kses_post( $a['caption'] ) . '</figcaption>' : '';
 		return sprintf( '<figure %s>%s%s</figure>', get_block_wrapper_attributes( array( 'class' => 'uploadcare-image' ) ), $img, $caption );
+	}
+
+	/**
+	 * Map the v3 plugin's block attributes (mediaID, mediaUid, cdnUrlModifiers) onto v4's.
+	 *
+	 * The v3 block copied the attachment's crop into the block. If the block's crop is the attachment's
+	 * own (already applied by delivery), it is not applied twice; a block-specific crop is
+	 * rendered against the file directly, exactly as v3 did.
+	 *
+	 * @param array $a   Parsed v4 attributes (with defaults).
+	 * @param array $raw Raw block attributes.
+	 * @return array
+	 */
+	public static function map_v3_attributes( array $a, array $raw ) {
+		if ( empty( $raw['mediaID'] ) && empty( $raw['mediaUid'] ) ) {
+			return $a;
+		}
+		$id        = ! empty( $a['id'] ) ? (int) $a['id'] : (int) ( isset( $raw['mediaID'] ) ? $raw['mediaID'] : 0 );
+		$uuid      = isset( $raw['mediaUid'] ) ? strtolower( (string) $raw['mediaUid'] ) : '';
+		$block_ops = self::without_bare_preview( isset( $raw['cdnUrlModifiers'] ) ? (string) $raw['cdnUrlModifiers'] : '' );
+
+		if ( $id && 'attachment' === get_post_type( $id ) && '' === (string) $a['ops'] ) {
+			$attachment_ops = self::without_bare_preview( Attachments::get_ops( $id ) );
+			if ( '' === $block_ops || $block_ops === $attachment_ops || ! preg_match( '/^[0-9a-f-]{36}$/', $uuid ) ) {
+				$a['id'] = $id;
+				return $a;
+			}
+			// Block-specific crop: render the file with exactly the block's operations.
+			$a['id']   = 0;
+			$a['uuid'] = $uuid;
+			$a['ops']  = $block_ops;
+			return $a;
+		}
+		// No (or a deleted) library attachment: render the Uploadcare file directly.
+		if ( preg_match( '/^[0-9a-f-]{36}$/', $uuid ) ) {
+			$a['id']   = 0;
+			$a['uuid'] = $uuid;
+			$a['ops']  = '' !== (string) $a['ops'] ? $a['ops'] : $block_ops;
+		}
+		return $a;
+	}
+
+	/**
+	 * Normalise an operation chain and drop v3's bare "preview" (v4 adds its own sizing).
+	 *
+	 * @param string $ops Ops.
+	 * @return string
+	 */
+	public static function without_bare_preview( $ops ) {
+		$parts = array_filter(
+			explode( '/-/', self::sanitize_ops( $ops ) ),
+			static function ( $op ) {
+				return '' !== $op && 'preview' !== $op;
+			}
+		);
+		return implode( '/-/', $parts );
 	}
 
 	/**
