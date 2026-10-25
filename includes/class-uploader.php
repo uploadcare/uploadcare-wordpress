@@ -112,6 +112,19 @@ class Uploader {
 	}
 
 	/**
+	 * CDN host for the File Uploader's previews and image editor.
+	 * The uploader treats exactly "https://ucarecdn.com" as "not set" and switches to the project's
+	 * ucarecd.net subdomain, which older projects don't serve (404). A trailing slash keeps the
+	 * host it was given, and the uploader builds its URLs with URL objects, so the slash is harmless.
+	 *
+	 * @param string $base CDN base the plugin delivers from.
+	 * @return string
+	 */
+	public static function cdn_cname( $base ) {
+		return CDN_URL::DEFAULT_HOST === untrailingslashit( $base ) ? CDN_URL::DEFAULT_HOST . '/' : $base;
+	}
+
+	/**
 	 * Uploader config delivered to the browser. Never contains secrets.
 	 *
 	 * @return array
@@ -135,7 +148,7 @@ class Uploader {
 			'cameraMirror'          => (bool) $s['uploader_camera_mirror'],
 			'store'                 => 'auto' === $s['uploader_store'] ? 'auto' : true,
 			'localeName'            => self::locale(),
-			'cdnCname'              => Settings::cdn_base(),
+			'cdnCname'              => self::cdn_cname( Settings::cdn_base() ),
 			'qualityInsights'       => false,
 			'userAgentIntegration'  => 'WordPress/' . get_bloginfo( 'version' ) . ' UploadcareWP/' . UPLOADCARE_VERSION,
 		);

@@ -133,7 +133,12 @@ function Connect( { settings, update, save, onNext, onBack } ) {
 			const cfg = window.uploadcareConfig;
 			if ( cfg ) {
 				cfg.uploader.pubkey = settings.public_key;
-				cfg.uploader.cdnCname = res.cdnHost;
+				// Same rule as Uploader::cdn_cname(): the uploader swaps a bare ucarecdn.com for the
+				// project subdomain, which older projects don't serve.
+				cfg.uploader.cdnCname =
+					res.cdnHost === 'https://ucarecdn.com'
+						? 'https://ucarecdn.com/'
+						: res.cdnHost;
 				cfg.cdnBase = res.cdnHost;
 				cfg.connected = true;
 			}
