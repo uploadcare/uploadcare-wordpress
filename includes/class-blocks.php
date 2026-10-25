@@ -285,7 +285,7 @@ class Blocks {
 			} elseif ( $width || $height ) {
 				$cdn->preview( $width ? $width : 5000, $height ? $height : 5000 );
 			} else {
-				$cdn->preview( (int) Settings::get( 'delivery_max_width' ), (int) Settings::get( 'delivery_max_width' ) );
+				$cdn->preview( min( (int) Settings::get( 'delivery_max_width' ), Delivery::CDN_MAX_DIMENSION ), Delivery::CDN_MAX_DIMENSION );
 			}
 			$cdn->format( 'auto' )->quality( Settings::get( 'delivery_quality' ) );
 			return self::wrap_link( self::img_tag( $cdn->url(), $width, $height, $alt, $loading, trim( 'uploadcare-img ' . $class ), '', '' ), $href );

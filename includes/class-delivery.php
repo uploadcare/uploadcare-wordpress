@@ -35,6 +35,11 @@ class Delivery {
 	/** Max LIKE fallback searches per request. */
 	const MAX_LIKE_LOOKUPS = 10;
 
+	/**
+	 * Largest width or height the CDN resizes to; preview, resize and scale_crop return 400 above it.
+	 */
+	const CDN_MAX_DIMENSION = 5000;
+
 	/** @var array<int,string> Temporary extra ops per attachment (e.g. block-level transformations). */
 	private $extra_ops = array();
 
@@ -144,6 +149,41 @@ class Delivery {
 			$ops .= '/-/' . $this->extra_ops[ (int) $attachment_id ];
 		}
 		return '' === trim( $ops, '/-' ) ? array( $w, $h ) : self::apply_ops_to_dimensions( $w, $h, $ops );
+	}
+
+	/**
+	 * Dimensions of the 'full' URL: the max width setting, within the CDN's size limit.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return array{0:int,1:int}
+	 */
+	public function full_dimensions( $attachment_id ) {
+		list( $w, $h ) = $this->original_dimensions( $attachment_id );
+		if ( $w && $h && $this->is_transformable_image( $attachment_id ) ) {
+			list( $w, $h ) = wp_constrain_dimensions( $w, $h, $this->max_width(), self::CDN_MAX_DIMENSION );
+		}
+		return array( (int) $w, (int) $h );
+	}
+
+	/** @return int Max width setting, within the CDN's size limit. */
+	private function max_width() {
+		$max = (int) Settings::get( 'delivery_max_width' );
+		return $max > 0 ? min( $max, self::CDN_MAX_DIMENSION ) : self::CDN_MAX_DIMENSION;
+	}
+
+	/**
+	 * Shrink a box proportionally so neither side exceeds the CDN's size limit.
+	 *
+	 * @param int $w Width.
+	 * @param int $h Height.
+	 * @return array{0:int,1:int}
+	 */
+	private static function within_cdn_limit( $w, $h ) {
+		if ( $w <= self::CDN_MAX_DIMENSION && $h <= self::CDN_MAX_DIMENSION ) {
+			return array( $w, $h );
+		}
+		$ratio = min( self::CDN_MAX_DIMENSION / max( 1, $w ), self::CDN_MAX_DIMENSION / max( 1, $h ) );
+		return array( max( 1, (int) floor( $w * $ratio ) ), max( 1, (int) floor( $h * $ratio ) ) );
 	}
 
 	/**
@@ -264,8 +304,8 @@ class Delivery {
 	 */
 	public function apply_global_ops( CDN_URL $cdn, $attachment_id, $has_core_op ) {
 		if ( ! $has_core_op ) {
-			$max = (int) Settings::get( 'delivery_max_width' );
-			$cdn->preview( $max, $max );
+			// Caps the width only; the height is the CDN's limit, so tall images keep their size.
+			$cdn->preview( $this->max_width(), self::CDN_MAX_DIMENSION );
 		}
 		$format = Settings::get( 'delivery_format' );
 		if ( 'preserve' !== $format ) {
@@ -373,7 +413,8 @@ class Delivery {
 			 * @param string $gravity       'smart'|'center'|...
 			 * @param int    $attachment_id Attachment ID.
 			 */
-			$gravity = apply_filters( 'uploadcare_crop_gravity', $gravity, $attachment_id );
+			$gravity                = apply_filters( 'uploadcare_crop_gravity', $gravity, $attachment_id );
+			list( $width, $height ) = self::within_cdn_limit( $width, $height );
 			$cdn->scale_crop( $width, $height, $gravity );
 			$w = $width;
 			$h = $height;
@@ -384,6 +425,7 @@ class Delivery {
 				$w = $ow;
 				$h = $oh;
 			}
+			list( $w, $h ) = self::within_cdn_limit( $w, $h );
 			$cdn->preview( $w, $h );
 		}
 		$this->apply_global_ops( $cdn, $attachment_id, true );
@@ -475,7 +517,8 @@ class Delivery {
 		$box             = $this->resolve_size( $size );
 		list( $ow, $oh ) = $this->original_dimensions( $id );
 		if ( null === $box ) {
-			list( $w, $h ) = image_constrain_size_for_editor( $ow, $oh, $size );
+			list( $fw, $fh ) = $this->full_dimensions( $id );
+			list( $w, $h )   = image_constrain_size_for_editor( $fw, $fh, $size );
 			return array( $this->full_url( $id ), $w, $h, false );
 		}
 		$sized = $this->sized_url( $id, $box[0], $box[1], $box[2] );
@@ -758,14 +801,14 @@ class Delivery {
 		}
 		$box = $this->resolve_size( $size );
 		if ( null === $box && $width ) {
-			$box = array( $width, $height, false );
+			list( $fw ) = $this->full_dimensions( $attachment_id );
+			// A width at or above the full size (often added by core from metadata) means the full image.
+			$box = $fw && $width >= $fw ? null : array( $width, $height, false );
 		}
-		list( $ow, $oh ) = $this->original_dimensions( $attachment_id );
 
 		if ( null === $box ) {
-			$new_src = $this->full_url( $attachment_id );
-			$w       = $ow;
-			$h       = $oh;
+			$new_src       = $this->full_url( $attachment_id );
+			list( $w, $h ) = $this->full_dimensions( $attachment_id );
 		} else {
 			$sized = $this->sized_url( $attachment_id, $box[0], $box[1], $box[2] );
 			if ( ! $sized ) {

@@ -102,4 +102,39 @@ class DeliveryTest extends Test_Case {
 		$this->assertFalse( uploadcare()->get( 'delivery' )->enabled() );
 		$this->assertNotEmpty( $id );
 	}
+
+	public function test_max_width_caps_width_only_and_reports_the_real_size() {
+		// A tall 2560x3840 original fits the 2560px max width, so it is delivered at full size.
+		$tall = wp_get_attachment_image_src( $this->make_linked_image( array( 'width' => 2560, 'height' => 3840 ) ), 'full' );
+		$this->assertStringContainsString( '/-/preview/2560x5000/', $tall[0] );
+		$this->assertSame( array( 2560, 3840 ), array( $tall[1], $tall[2] ) );
+
+		// A wide original is capped to the max width, and the reported size matches what the CDN returns.
+		$id   = $this->make_linked_image( array( 'width' => 6000, 'height' => 4000 ) );
+		$wide = wp_get_attachment_image_src( $id, 'full' );
+		$this->assertSame( array( 2560, 1707 ), array( $wide[1], $wide[2] ) );
+
+		$html = apply_filters( 'the_content', '<img src="' . esc_url( $wide[0] ) . '" class="wp-image-' . $id . '">' );
+		$this->assertStringContainsString( '/-/preview/2560x5000/', $html );
+		$this->assertStringNotContainsString( '/-/preview/5000x', $html );
+	}
+
+	public function test_cdn_urls_never_exceed_the_cdn_size_limit() {
+		// The CDN rejects preview, resize and scale_crop sizes above 5000px with a 400.
+		$id   = $this->make_linked_image( array( 'width' => 2000, 'height' => 9000 ) );
+		$urls = array(
+			wp_get_attachment_image( $id, 'full' ),
+			wp_get_attachment_image( $id, array( 9999, 9999 ) ),
+			\Uploadcare\WP\Plugin::instance()->get( 'delivery' )->sized_url( $id, 6000, 6000, true )[0],
+		);
+		$checked = 0;
+		foreach ( $urls as $url ) {
+			preg_match_all( '#/-/(?:preview|resize|scale_crop)/(\d+)x(\d+)#', $url, $m, PREG_SET_ORDER );
+			foreach ( $m as $dims ) {
+				$this->assertLessThanOrEqual( 5000, max( (int) $dims[1], (int) $dims[2] ), $url );
+				++$checked;
+			}
+		}
+		$this->assertGreaterThan( 5, $checked, 'Expected the full URL, srcset candidates and a crop to be checked.' );
+	}
 }
