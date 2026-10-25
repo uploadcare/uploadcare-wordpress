@@ -1,0 +1,36 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "uploadcare/image",
+	"version": "4.0.0",
+	"title": "Uploadcare Image",
+	"category": "media",
+	"icon": "format-image",
+	"description": "An image served from the Uploadcare CDN with smart cropping, AI filters and responsive sizes.",
+	"keywords": [ "image", "photo", "cdn", "uploadcare", "crop" ],
+	"textdomain": "uploadcare",
+	"attributes": {
+		"id": { "type": "integer", "default": 0 },
+		"uuid": { "type": "string", "default": "" },
+		"alt": { "type": "string", "default": "" },
+		"caption": { "type": "string", "default": "" },
+		"size": { "type": "string", "default": "large" },
+		"width": { "type": "integer", "default": 0 },
+		"height": { "type": "integer", "default": 0 },
+		"crop": { "type": "string", "default": "" },
+		"ops": { "type": "string", "default": "" },
+		"transforms": { "type": "object", "default": {} },
+		"href": { "type": "string", "default": "" },
+		"loading": { "type": "string", "default": "lazy", "enum": [ "lazy", "eager" ] }
+	},
+	"supports": {
+		"align": [ "left", "center", "right", "wide", "full" ],
+		"anchor": true,
+		"html": false,
+		"spacing": { "margin": true },
+		"__experimentalBorder": { "radius": true }
+	},
+	"example": {},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css"
+}

@@ -1,0 +1,16 @@
+.uploadcare-image-block {
+	img {
+		display: block;
+		max-width: 100%;
+		height: auto;
+	}
+
+	.components-placeholder__fieldset {
+		gap: 8px;
+	}
+
+	// ServerSideRender wraps in a <figure>; flatten it inside our figure.
+	figure.uploadcare-image {
+		margin: 0;
+	}
+}
