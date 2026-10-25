@@ -1,0 +1,43 @@
+.uploadcare-transforms__preview {
+	margin-bottom: 16px;
+	background: repeating-conic-gradient(#f0f0f0 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+	border-radius: 2px;
+
+	img {
+		display: block;
+		max-width: 100%;
+		height: auto;
+		margin: 0 auto;
+	}
+}
+
+.uploadcare-transforms .components-base-control + .components-base-control,
+.uploadcare-transforms .components-toggle-control {
+	margin-top: 12px;
+}
+
+.uploadcare-ops-code code {
+	word-break: break-all;
+	font-size: 11px;
+}
+
+.has-uploadcare-ops img {
+	filter: var(--uc-filter, none);
+	transform: var(--uc-transform, none);
+	aspect-ratio: var(--uc-ratio, auto);
+	object-fit: cover;
+}
+
+.uploadcare-video-status {
+	padding: 8px 12px;
+	border-left: 4px solid #dcdcde;
+	background: #f6f7f7;
+
+	&--ready {
+		border-left-color: #00a32a;
+	}
+
+	&--unavailable {
+		border-left-color: #dba617;
+	}
+}
