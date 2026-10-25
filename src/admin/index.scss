@@ -1,0 +1,195 @@
+.uploadcare-wrap {
+	max-width: 1100px;
+
+	// Uploadcare CTA blue for primary buttons, tabs and focus rings on our screens.
+	--wp-admin-theme-color: #002fff;
+	--wp-admin-theme-color--rgb: 0, 47, 255;
+	--wp-admin-theme-color-darker-10: #1e47ff;
+	--wp-admin-theme-color-darker-10--rgb: 30, 71, 255;
+	--wp-admin-theme-color-darker-20: #0026cc;
+	--wp-admin-theme-color-darker-20--rgb: 0, 38, 204;
+}
+
+.uploadcare-app {
+	&__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+		margin: 16px 0 8px;
+	}
+
+	&__brand {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+
+		h1 {
+			margin: 0;
+			padding: 0;
+			font-size: 23px;
+			font-weight: 400;
+		}
+	}
+
+	&__actions {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	&__version {
+		color: #757575;
+		font-size: 12px;
+	}
+
+	&__tabs .components-tab-panel__tabs {
+		border-bottom: 1px solid #dcdcde;
+		margin-bottom: 20px;
+		flex-wrap: wrap;
+	}
+
+	&__panel {
+		display: flex;
+		flex-direction: column;
+		gap: 20px;
+		padding-bottom: 60px;
+	}
+
+	&__snackbars {
+		position: fixed;
+		bottom: 24px;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 100000;
+	}
+}
+
+.uploadcare-section {
+	&__title {
+		margin: 0;
+		font-size: 15px;
+	}
+
+	&__desc {
+		margin: 4px 0 0;
+		color: #50575e;
+	}
+
+	&__body {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+	}
+
+	&__footer {
+		border-top: 1px solid #f0f0f0;
+		background: #fcfcfc;
+	}
+}
+
+.uploadcare-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 16px 24px;
+}
+
+.uploadcare-checkbox-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: 8px 16px;
+}
+
+.uploadcare-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.uploadcare-dashboard {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+	gap: 16px;
+}
+
+.uploadcare-stat {
+	background: #fff;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+	padding: 16px;
+
+	&__value {
+		font-size: 28px;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	&__label {
+		color: #50575e;
+		margin-top: 4px;
+	}
+
+	&__hint {
+		color: #757575;
+		font-size: 12px;
+		margin-top: 2px;
+		word-break: break-all;
+	}
+}
+
+.uploadcare-progress {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+
+	.components-progress-bar {
+		width: 100%;
+		max-width: none;
+	}
+
+	&__meta {
+		color: #757575;
+		font-size: 12px;
+	}
+}
+
+.uploadcare-failures ul {
+	margin: 8px 0 0 18px;
+	list-style: disc;
+}
+
+.uploadcare-log {
+	max-height: 360px;
+	overflow: auto;
+	background: #1e1e1e;
+	color: #e0e0e0;
+	font-family: Menlo, Consolas, monospace;
+	font-size: 12px;
+	padding: 12px;
+	border-radius: 4px;
+
+	&__row {
+		padding: 2px 0;
+
+		&--error strong {
+			color: #ff8085;
+		}
+
+		&--warning strong {
+			color: #f2d675;
+		}
+	}
+
+	code {
+		background: none;
+		color: #9ec2e6;
+	}
+}
+
+@media (max-width: 600px) {
+	.uploadcare-app__header {
+		align-items: flex-start;
+	}
+}
