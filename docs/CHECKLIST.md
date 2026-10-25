@@ -1,0 +1,57 @@
+# Uploadcare for WordPress v4 — release checklist
+
+Tick items off as they land. Items marked **(blocker)** must be done before submitting to WordPress.org.
+
+## Quality and automation
+
+- [x] **(blocker)** PHP unit tests (URL builder, ops sanitizer, webhook signature, dimension maths) — 38 tests
+- [x] **(blocker)** PHP integration tests on the WordPress test suite (file-type validation, REST permissions, delivery URLs/srcset, webhooks, sync, video, v3 migration) — 73 tests, passing on WordPress 6.4.5 and 7.1.3
+- [x] JavaScript unit tests (transformation → operation string) — 7 tests (caught a border-radius bug)
+- [x] **(blocker)** GitHub Actions CI: lint (PHPCS, PHPStan), PHP tests on PHP 7.4–8.4, integration tests on the oldest supported and latest WordPress, JS tests, build, Plugin Check — `.github/workflows/ci.yml`, validated with actionlint; first run happens on push
+- [ ] Browser end-to-end tests (Playwright) for the uploader, media modal tab and settings app
+
+## WordPress.org Plugin Check (2.1.0, run on the release zip)
+
+- [x] **(blocker)** `wp_admin_notice()` needs WordPress 6.4 but the plugin declares 6.2 → raise "Requires at least" to 6.4 (block.json apiVersion 3 already needs 6.3) — done
+- [x] Remove `load_plugin_textdomain()` (WordPress.org loads translations automatically) — done
+- [x] Fix the 9 "unescaped DB parameter" warnings — queries now use `{$wpdb->prefix}uploadcare_queue`; 1 remains for the MIME filter built from `prepare()` fragments
+- [x] Review the 6 "direct database call" warnings (queue table and CLI lookups; caching would be wrong for a work queue) — reviewed, kept: 6 warnings remain by design
+- [x] Re-run with `--include-experimental` and runtime checks after each change; target zero errors — 0 errors, 7 warnings (2026-10-25)
+
+## Verify against real projects
+
+- [ ] Real upgrade from v3.1.0 with real Uploadcare attachments (migration so far tested with simulated v3 data)
+- [ ] Webhooks end to end over public HTTPS (use a tunnel such as cloudflared or ngrok)
+- [ ] Signed uploads in the browser (only the signing endpoint is tested)
+- [ ] Custom CDN domain (CNAME)
+- [ ] GIF-to-video on a plan that supports it
+- [ ] Multisite (network-activated and per-site)
+- [x] Oldest supported WordPress through latest — integration suite passes on 6.4.5 and 7.1.3; 6.5–7.0 not run
+- [ ] PHP 7.4 runtime (PHPCompatibility sniffs pass; CI runs the suites on PHP 7.4 once pushed)
+
+## First-run experience
+
+- [x] Onboarding screen for new installs: connect, choose defaults, first upload, next steps — four-step setup; re-open from Settings → Advanced
+
+## WordPress.org listing
+
+- [ ] Banner (772×250 and 1544×500) and icon (128×128 and 256×256) in `/assets`
+- [ ] Screenshots matching the readme captions
+- [ ] Confirm the release ships as an update to the existing `uploadcare` slug
+- [ ] Final readme review (Tested up to, Stable tag, changelog)
+
+## Clean up test data
+
+- [ ] Local site: delete the "UC video test" and "UC render test" posts
+- [ ] Uploadcare sample-project: delete the 30 MB synthetic test video (deleting "UC multipart test video" in the Media Library removes it from Uploadcare)
+- [ ] Remove the dev-only `wp-content/mu-plugins/local-macos-dns-fix.php` from the Local site once Local fixes the macOS crash
+- [ ] Stop the Docker test site: `npm run env:stop`
+
+## Nice to have
+
+- [ ] Uploadcare add-ons in the Media Library: background removal, virus scan on upload, automatic alt text
+- [ ] Signed delivery URLs for private files
+- [ ] JWT signed uploads (Uploadcare's newer, scope-limited method)
+- [ ] Server-side video posters
+- [ ] WooCommerce product gallery and Elementor background integrations
+- [ ] Usage panel (storage and bandwidth from the project)
