@@ -5,7 +5,7 @@ import {
 	useCallback,
 } from '@wordpress/element';
 import domReady from '@wordpress/dom-ready';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import { addQueryArgs } from '@wordpress/url';
 import {
@@ -108,8 +108,10 @@ function Browse() {
 			setSelected( new Set() );
 			setMessage(
 				sprintf(
-					/* translators: %d: number of files */ __(
+					/* translators: %d: number of files */ _n(
+						'%d file imported into the Media Library.',
 						'%d files imported into the Media Library.',
+						created,
 						'uploadcare'
 					),
 					created
