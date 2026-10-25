@@ -1,0 +1,39 @@
+{
+  "name": "uploadcare-wordpress",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Uploadcare for WordPress — file uploader, media library sync, image CDN with on-the-fly transformations.",
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "lint:js": "wp-scripts lint-js",
+    "lint:css": "wp-scripts lint-style",
+    "format": "wp-scripts format",
+    "plugin-zip": "wp-scripts plugin-zip",
+    "vendor:uploader": "node bin/copy-uploader.mjs",
+    "zip": "bash bin/make-zip.sh",
+    "env:start": "docker compose -f .dev/docker-compose.yml up -d",
+    "env:stop": "docker compose -f .dev/docker-compose.yml down"
+  },
+  "devDependencies": {
+    "@wordpress/dom-ready": "^5.0.0",
+    "@wordpress/scripts": "^30.0.0",
+    "@wordpress/server-side-render": "^7.0.0"
+  },
+  "dependencies": {
+    "@uploadcare/file-uploader": "^1.35.1",
+    "@uploadcare/uc-video": "^0.5.1",
+    "@wordpress/api-fetch": "^7.0.0",
+    "@wordpress/block-editor": "^14.0.0",
+    "@wordpress/blocks": "^14.0.0",
+    "@wordpress/components": "^29.0.0",
+    "@wordpress/compose": "^7.0.0",
+    "@wordpress/core-data": "^7.0.0",
+    "@wordpress/data": "^10.0.0",
+    "@wordpress/element": "^6.0.0",
+    "@wordpress/hooks": "^4.0.0",
+    "@wordpress/i18n": "^5.0.0",
+    "@wordpress/notices": "^5.0.0",
+    "@wordpress/url": "^4.0.0"
+  }
+}
