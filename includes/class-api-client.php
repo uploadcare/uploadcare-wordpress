@@ -210,7 +210,8 @@ final class API_Client {
 	 * POST /webhooks/
 	 *
 	 * @param string $target_url     Target URL.
-	 * @param string $event          Event, e.g. file.uploaded, file.deleted, file.stored, file.infected, file.info_updated.
+	 * @param string $event          Event, e.g. file.uploaded, file.deleted, file.stored or file.info_updated
+	 *                               (which also carries virus scan results; file.infected is deprecated).
 	 * @param string $signing_secret Optional signing secret (max 32 chars).
 	 * @param bool   $is_active      Active flag.
 	 * @return array|WP_Error

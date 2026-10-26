@@ -14,11 +14,16 @@ use WP_REST_Response;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Handles file.deleted / file.info_updated / file.infected / file.uploaded.
+ * Handles file.deleted and file.info_updated. Virus scan results arrive in file.info_updated
+ * (appdata.uc_clamav_virus_scan); file.infected is still handled for older subscriptions.
  */
 class Webhooks {
 
-	const EVENTS = array( 'file.deleted', 'file.info_updated', 'file.infected' );
+	/** Events this site subscribes to. */
+	const EVENTS = array( 'file.deleted', 'file.info_updated' );
+
+	/** Events older builds subscribed to: still handled, and removed when webhooks are turned off. */
+	const LEGACY_EVENTS = array( 'file.infected' );
 
 	/** Hooks. */
 	public function register() {
@@ -112,12 +117,16 @@ class Webhooks {
 					}
 					break;
 				case 'file.infected':
-					update_post_meta( $id, Attachments::META_DISABLED, '1' );
-					Attachments::mark_error( $id, __( 'Uploadcare flagged this file as infected. Delivery has been disabled.', 'uploadcare' ) );
+					// Deprecated upstream in favour of file.info_updated; kept for existing subscriptions.
+					self::mark_infected( $id, isset( $payload['data']['infected_with'] ) ? (string) $payload['data']['infected_with'] : '' );
 					break;
 				case 'file.info_updated':
 					Attachments::link( $id, $payload['data'], (string) get_post_meta( $id, Attachments::META_SOURCE, true ) );
 					$this->apply_addon_results( $id, $payload['data'] );
+					$scan = self::virus_scan( $payload['data'] );
+					if ( $scan['infected'] ) {
+						self::mark_infected( $id, $scan['infected_with'] );
+					}
 					break;
 			}
 		}
@@ -130,6 +139,42 @@ class Webhooks {
 		 */
 		do_action( 'uploadcare_webhook', $event, $payload, $id );
 		return new WP_REST_Response( array( 'ok' => true ), 200 );
+	}
+
+	/**
+	 * ClamAV result from a file's appdata, as sent in file.info_updated.
+	 *
+	 * @param array $data File data.
+	 * @return array{infected:bool,infected_with:string}
+	 */
+	public static function virus_scan( array $data ) {
+		$scan = isset( $data['appdata']['uc_clamav_virus_scan']['data'] ) && is_array( $data['appdata']['uc_clamav_virus_scan']['data'] ) ? $data['appdata']['uc_clamav_virus_scan']['data'] : array();
+		return array(
+			'infected'      => isset( $scan['infected'] ) && true === $scan['infected'],
+			'infected_with' => isset( $scan['infected_with'] ) ? sanitize_text_field( (string) $scan['infected_with'] ) : '',
+		);
+	}
+
+	/**
+	 * Stop serving an infected file and flag it in the Media Library.
+	 *
+	 * @param int    $id            Attachment ID.
+	 * @param string $infected_with Virus name, if known.
+	 */
+	public static function mark_infected( $id, $infected_with = '' ) {
+		update_post_meta( $id, Attachments::META_DISABLED, '1' );
+		$message = '' === $infected_with
+			? __( 'Uploadcare flagged this file as infected. Delivery has been disabled.', 'uploadcare' )
+			/* translators: %s: virus name reported by the scanner */
+			: sprintf( __( 'Uploadcare flagged this file as infected (%s). Delivery has been disabled.', 'uploadcare' ), $infected_with );
+		Attachments::mark_error( $id, $message );
+		Log::warning(
+			'Infected file disabled',
+			array(
+				'attachment'    => $id,
+				'infected_with' => $infected_with,
+			)
+		);
 	}
 
 	/**
@@ -169,7 +214,7 @@ class Webhooks {
 		$api    = API_Client::from_settings();
 		$target = self::target_url();
 		if ( ! $enable ) {
-			foreach ( self::EVENTS as $event ) {
+			foreach ( array_merge( self::EVENTS, self::LEGACY_EVENTS ) as $event ) {
 				$api->delete_webhook( $target, $event );
 			}
 			Settings::update( array( 'webhooks_enabled' => false ) );

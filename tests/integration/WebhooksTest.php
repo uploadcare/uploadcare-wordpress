@@ -61,4 +61,58 @@ class WebhooksTest extends Test_Case {
 		$this->assertTrue( $second->get_data()['duplicate'] );
 		$this->assertFalse( Attachments::is_delivery_disabled( $id ), 'replay was not processed' );
 	}
+
+	public function test_info_updated_with_infected_scan_disables_delivery() {
+		$id      = $this->make_linked_image();
+		$uuid    = Attachments::get_uuid( $id );
+		$payload = static function ( $infected ) use ( $uuid ) {
+			return array(
+				'hook' => array( 'event' => 'file.info_updated' ),
+				'data' => array(
+					'uuid'     => $uuid,
+					'is_image' => true,
+					'appdata'  => array(
+						'uc_clamav_virus_scan' => array(
+							'data'    => array( 'infected' => $infected, 'infected_with' => $infected ? 'Win.Test.EICAR_HDB-1' : '' ),
+							'version' => '0.104.2',
+						),
+					),
+				),
+				'previous_values' => array( 'appdata' => array( 'uc_clamav_virus_scan' => array( 'data' => array( 'infected' => false ) ) ) ),
+			);
+		};
+
+		// A clean result changes nothing.
+		$this->assertSame( 200, $this->send( $payload( false ) )->get_status() );
+		$this->assertFalse( Attachments::is_delivery_disabled( $id ) );
+
+		$this->assertSame( 200, $this->send( $payload( true ) )->get_status() );
+		$this->assertTrue( Attachments::is_delivery_disabled( $id ) );
+		$this->assertSame( 'error', get_post_meta( $id, Attachments::META_STATUS, true ) );
+		$this->assertStringContainsString( 'Win.Test.EICAR_HDB-1', (string) get_post_meta( $id, Attachments::META_ERROR, true ) );
+	}
+
+	public function test_new_subscriptions_skip_file_infected_and_disabling_removes_it() {
+		$this->assertNotContains( 'file.infected', \Uploadcare\WP\Webhooks::EVENTS );
+		$this->route( '#GET https://api\.uploadcare\.com/webhooks/#', self::json( array() ) );
+		$this->route( '#(POST|DELETE) https://api\.uploadcare\.com/webhooks/#', self::json( array( 'id' => 1 ) ) );
+		update_option( 'home', 'https://example.org' );
+		$events = function ( $method ) {
+			return array_map(
+				static function ( $call ) {
+					$body = $call['args']['body'];
+					return is_array( $body ) ? $body['event'] : wp_parse_args( (string) $body )['event'];
+				},
+				$this->calls( '#^' . $method . ' https://api\.uploadcare\.com/webhooks/#' )
+			);
+		};
+
+		$on = ( new \Uploadcare\WP\Webhooks() )->setup( true );
+		$this->assertIsArray( $on, is_wp_error( $on ) ? $on->get_error_message() : '' );
+		$this->assertSame( array( 'file.deleted', 'file.info_updated' ), $events( 'POST' ) );
+
+		// Turning webhooks off also removes a file.infected subscription made by an earlier build.
+		( new \Uploadcare\WP\Webhooks() )->setup( false );
+		$this->assertSame( array( 'file.deleted', 'file.info_updated', 'file.infected' ), $events( 'DELETE' ) );
+	}
 }
