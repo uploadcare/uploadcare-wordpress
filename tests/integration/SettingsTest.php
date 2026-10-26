@@ -58,4 +58,19 @@ class SettingsTest extends Test_Case {
 		Settings::update( array( 'cdn_base' => 'https://media.example.com' ) );
 		$this->assertSame( 'https://media.example.com', \Uploadcare\WP\Uploader::config()['uploader']['cdnCname'] );
 	}
+
+	public function test_uploader_never_renders_removed_sources() {
+		// An option saved by an earlier build, bypassing the sanitizer.
+		$raw                     = get_option( Settings::OPTION, array() );
+		$raw['uploader_sources'] = array( 'local', 'instagram', 'flickr', 'gdrive' );
+		update_option( Settings::OPTION, $raw );
+		$this->flush_settings_cache();
+		$this->assertSame( 'local, gdrive', \Uploadcare\WP\Uploader::config()['uploader']['sourceList'] );
+	}
+
+	private function flush_settings_cache() {
+		$prop = new \ReflectionProperty( Settings::class, 'cache' );
+		$prop->setAccessible( true );
+		$prop->setValue( null, null );
+	}
 }

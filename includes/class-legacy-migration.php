@@ -79,7 +79,8 @@ class Legacy_Migration {
 				}
 			}
 			if ( $sources ) {
-				$updates['uploader_sources'] = array_values( array_unique( array_merge( array( 'local' ), $sources ) ) );
+				// Tabs File Uploader no longer offers (instagram, flickr, vk, ...) aren't in $map, so they're dropped.
+				$updates['uploader_sources'] = Settings::sanitize_sources( array_merge( array( 'local' ), $sources ) );
 			}
 		}
 		// v3 attachments have no local copy: CDN-only is the honest mode for them, but new uploads keep the safer default.

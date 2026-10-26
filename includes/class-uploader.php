@@ -130,9 +130,10 @@ class Uploader {
 	 * @return array
 	 */
 	public static function config() {
-		$s       = Settings::get_all();
-		$max_mb  = (int) $s['uploader_max_file_size_mb'];
-		$sources = $s['uploader_sources'];
+		$s      = Settings::get_all();
+		$max_mb = (int) $s['uploader_max_file_size_mb'];
+		// Re-check on output: options saved by earlier builds (or filtered) may still list removed sources.
+		$sources = Settings::sanitize_sources( (array) $s['uploader_sources'] );
 		$config  = array(
 			'pubkey'                => $s['public_key'],
 			'sourceList'            => implode( ', ', $sources ),

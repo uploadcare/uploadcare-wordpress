@@ -14,6 +14,10 @@ defined( 'ABSPATH' ) || exit;
  */
 class Settings {
 
+	/** Upload sources File Uploader 1.35 supports. */
+	const UPLOAD_SOURCES = array( 'local', 'url', 'camera', 'dropbox', 'dropboxchooser', 'gdrive', 'gphotos', 'box', 'onedrive', 'facebook' );
+
+
 	const OPTION = 'uploadcare_settings';
 
 	/** @var array|null Runtime cache. */
@@ -188,6 +192,19 @@ class Settings {
 	}
 
 	/**
+	 * Keep only sources File Uploader 1.35 offers, in order, without duplicates. Never empty.
+	 * Instagram, Flickr, VK, Evernote, Huddle and NFT were removed upstream (Instagram's API
+	 * shut down in December 2024), so saved settings and 3.x tab names that use them are dropped.
+	 *
+	 * @param array $sources Source IDs.
+	 * @return string[]
+	 */
+	public static function sanitize_sources( array $sources ) {
+		$clean = array_values( array_unique( array_intersect( array_map( 'sanitize_key', $sources ), self::UPLOAD_SOURCES ) ) );
+		return $clean ? $clean : array( 'local' );
+	}
+
+	/**
 	 * Keys that should never be exposed to the browser in clear text.
 	 *
 	 * @return string[]
@@ -266,12 +283,7 @@ class Settings {
 		$out['auth_scheme']  = isset( $in['auth_scheme'] ) && 'simple' === $in['auth_scheme'] ? 'simple' : 'signed';
 		$out['project_name'] = isset( $in['project_name'] ) ? sanitize_text_field( (string) $in['project_name'] ) : '';
 
-		$allowed_sources         = array( 'local', 'url', 'camera', 'dropbox', 'gdrive', 'gphotos', 'onedrive', 'box', 'facebook', 'instagram', 'flickr', 'vk', 'evernote', 'huddle', 'nft' );
-		$sources                 = isset( $in['uploader_sources'] ) ? (array) $in['uploader_sources'] : $d['uploader_sources'];
-		$out['uploader_sources'] = array_values( array_intersect( array_map( 'sanitize_key', $sources ), $allowed_sources ) );
-		if ( empty( $out['uploader_sources'] ) ) {
-			$out['uploader_sources'] = array( 'local' );
-		}
+		$out['uploader_sources'] = self::sanitize_sources( isset( $in['uploader_sources'] ) ? (array) $in['uploader_sources'] : $d['uploader_sources'] );
 
 		$out['uploader_accept']            = isset( $in['uploader_accept'] ) ? sanitize_text_field( (string) $in['uploader_accept'] ) : '';
 		$out['uploader_max_file_size_mb']  = isset( $in['uploader_max_file_size_mb'] ) ? max( 0, (int) $in['uploader_max_file_size_mb'] ) : 0;

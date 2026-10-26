@@ -15,6 +15,7 @@ const SOURCES = [
 	[ 'url', __( 'Link (URL)', 'uploadcare' ) ],
 	[ 'camera', __( 'Camera', 'uploadcare' ) ],
 	[ 'dropbox', 'Dropbox' ],
+	[ 'dropboxchooser', __( 'Dropbox Chooser', 'uploadcare' ) ],
 	[ 'gdrive', 'Google Drive' ],
 	[ 'gphotos', 'Google Photos' ],
 	[ 'onedrive', 'OneDrive' ],

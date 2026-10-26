@@ -18,6 +18,7 @@ define( 'DAY_IN_SECONDS', 86400 );
 define( 'MB_IN_BYTES', 1048576 );
 
 require_once UPLOADCARE_PATH . 'includes/class-cdn-url.php';
+require_once UPLOADCARE_PATH . 'includes/class-settings.php';
 require_once UPLOADCARE_PATH . 'includes/class-webhooks.php';
 require_once UPLOADCARE_PATH . 'includes/class-delivery.php';
 require_once __DIR__ . '/class-unit-test-case.php';

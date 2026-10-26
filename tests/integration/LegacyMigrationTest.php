@@ -41,4 +41,21 @@ class LegacyMigrationTest extends Test_Case {
 		$this->assertSame( 'oldsecret', \Uploadcare\WP\Settings::get( 'secret_key' ) );
 		$this->assertSame( array( 'local', 'gdrive', 'url' ), \Uploadcare\WP\Settings::get( 'uploader_sources' ) );
 	}
+
+	public function test_v3_tabs_for_removed_sources_end_up_valid_and_never_empty() {
+		$run = static function ( array $tabs ) {
+			\Uploadcare\WP\Settings::update( array( 'public_key' => '', 'secret_key' => '', 'uploader_sources' => \Uploadcare\WP\Settings::defaults()['uploader_sources'] ) );
+			update_option( 'uploadcare_public', 'oldpub' );
+			update_option( 'uploadcare_source_tabs', $tabs );
+			delete_option( Legacy_Migration::DONE_OPTION );
+			Legacy_Migration::maybe_migrate_from_v3();
+			return \Uploadcare\WP\Settings::get( 'uploader_sources' );
+		};
+		$this->assertSame( array( 'local', 'dropbox', 'facebook' ), $run( array( 'file', 'instagram', 'dropbox', 'flickr', 'vk', 'evernote', 'huddle', 'facebook' ) ) );
+
+		// Only removed tabs: nothing maps, so the v4 defaults stay.
+		$sources = $run( array( 'instagram', 'flickr' ) );
+		$this->assertNotEmpty( $sources );
+		$this->assertSame( array(), array_diff( $sources, \Uploadcare\WP\Settings::UPLOAD_SOURCES ) );
+	}
 }
