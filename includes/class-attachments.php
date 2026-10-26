@@ -29,8 +29,8 @@ class Attachments {
 
 	/** Hooks. */
 	public function register() {
-		add_action( 'delete_attachment', array( $this, 'on_delete_attachment' ), 10, 2 );
-		add_filter( 'wp_prepare_attachment_for_js', array( $this, 'prepare_for_js' ), 10, 3 );
+		add_action( 'delete_attachment', array( $this, 'on_delete_attachment' ) );
+		add_filter( 'wp_prepare_attachment_for_js', array( $this, 'prepare_for_js' ), 10, 2 );
 		add_action( 'add_attachment', array( $this, 'on_add_attachment' ) );
 	}
 
@@ -638,9 +638,13 @@ class Attachments {
 			}
 			$meta['sizes'] = array();
 		}
-		if ( is_array( $meta ) && ! empty( $meta['original_image'] ) ) {
-			wp_delete_file( $dir . '/' . $meta['original_image'] );
-			unset( $meta['original_image'] );
+		// WordPress keeps the pre-"-scaled" original of large images; remove it too.
+		$original = wp_get_original_image_path( $attachment_id, true );
+		if ( $original && $original !== $file ) {
+			wp_delete_file( $original );
+		}
+		if ( is_array( $meta ) ) {
+			$meta = array_diff_key( $meta, array( 'original_image' => true ) );
 		}
 		wp_delete_file( $file );
 		$info     = self::get_file_info( $attachment_id );
@@ -659,10 +663,9 @@ class Attachments {
 	/**
 	 * When an attachment is deleted in WP, optionally delete the Uploadcare file.
 	 *
-	 * @param int      $post_id Attachment ID.
-	 * @param \WP_Post $post    Post.
+	 * @param int $post_id Attachment ID.
 	 */
-	public function on_delete_attachment( $post_id, $post = null ) {
+	public function on_delete_attachment( $post_id ) {
 		$uuid = self::get_uuid( $post_id );
 		if ( '' === $uuid ) {
 			return;
@@ -757,10 +760,9 @@ class Attachments {
 	 *
 	 * @param array    $response   Response.
 	 * @param \WP_Post $attachment Attachment.
-	 * @param array    $meta       Meta.
 	 * @return array
 	 */
-	public function prepare_for_js( $response, $attachment, $meta ) {
+	public function prepare_for_js( $response, $attachment ) {
 		$uuid                   = self::get_uuid( $attachment->ID );
 		$response['uploadcare'] = array(
 			'uuid'      => $uuid,

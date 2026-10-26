@@ -271,6 +271,7 @@ class Sync {
 					break;
 				}
 				$now = current_time( 'mysql', true );
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the plugin's own queue table; a work queue must not be cached.
 				$wpdb->update(
 					$table,
 					array(
@@ -315,6 +316,7 @@ class Sync {
 					}
 				} else {
 					++$result['succeeded'];
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the plugin's own queue table; a work queue must not be cached.
 					$wpdb->update(
 						$table,
 						array(

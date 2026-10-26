@@ -121,11 +121,10 @@ class Blocks {
 	/**
 	 * Render callback for uploadcare/image.
 	 *
-	 * @param array  $attributes Attributes.
-	 * @param string $content    Inner content.
+	 * @param array $attributes Attributes.
 	 * @return string
 	 */
-	public function render_image_block( $attributes, $content = '' ) {
+	public function render_image_block( $attributes ) {
 		$a   = wp_parse_args(
 			$attributes,
 			array(
@@ -315,13 +314,13 @@ class Blocks {
 	 * @param int    $h       H.
 	 * @param string $alt     Alt.
 	 * @param string $loading Loading.
-	 * @param string $class   Class.
+	 * @param string $class_name   Class.
 	 * @param string $srcset  Srcset.
 	 * @param string $sizes   Sizes.
 	 * @return string
 	 */
-	private static function img_tag( $src, $w, $h, $alt, $loading, $class, $srcset, $sizes ) {
-		$attrs = sprintf( 'src="%s" alt="%s" loading="%s" decoding="async" class="%s" %s="1"', esc_url( $src ), esc_attr( $alt ), esc_attr( $loading ), esc_attr( $class ), Delivery::MARKER );
+	private static function img_tag( $src, $w, $h, $alt, $loading, $class_name, $srcset, $sizes ) {
+		$attrs = sprintf( 'src="%s" alt="%s" loading="%s" decoding="async" class="%s" %s="1"', esc_url( $src ), esc_attr( $alt ), esc_attr( $loading ), esc_attr( $class_name ), Delivery::MARKER );
 		if ( $w ) {
 			$attrs .= sprintf( ' width="%d"', $w );
 		}

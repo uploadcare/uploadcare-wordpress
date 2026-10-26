@@ -89,11 +89,8 @@ class CLI {
 
 	/**
 	 * Verify the API keys.
-	 *
-	 * @param array $args       Positional.
-	 * @param array $assoc_args Assoc.
 	 */
-	public function test( $args, $assoc_args ) {
+	public function test() {
 		$res = API_Client::from_settings()->get_project();
 		if ( is_wp_error( $res ) ) {
 			WP_CLI::error( $res->get_error_message() );
@@ -129,9 +126,9 @@ class CLI {
 		$ids = array_map( 'absint', $args );
 		if ( ! $ids ) {
 			global $wpdb;
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$ids = array_map(
 				'intval',
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one-off CLI lookup across all attachments; caching would only go stale.
 				$wpdb->get_col(
 					$wpdb->prepare(
 						"SELECT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = %s
@@ -264,9 +261,8 @@ class CLI {
 	 * : Attachment IDs. Omit for all.
 	 *
 	 * @param array $args       Positional.
-	 * @param array $assoc_args Assoc.
 	 */
-	public function restore( $args, $assoc_args ) {
+	public function restore( $args ) {
 		$ids      = $this->synced_ids( $args );
 		$progress = Utils\make_progress_bar( 'Restoring local copies', count( $ids ) );
 		$fail     = 0;
@@ -335,10 +331,8 @@ class CLI {
 	 * Run the v3 → v4 meta migration now.
 	 *
 	 * @subcommand migrate-legacy
-	 * @param array $args       Positional.
-	 * @param array $assoc_args Assoc.
 	 */
-	public function migrate_legacy( $args, $assoc_args ) {
+	public function migrate_legacy() {
 		delete_option( Legacy_Migration::DONE_OPTION );
 		Legacy_Migration::maybe_migrate_from_v3();
 		do {

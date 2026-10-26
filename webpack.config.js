@@ -18,7 +18,9 @@ module.exports = {
 	plugins: [
 		...defaultConfig.plugins,
 		new ( require( 'copy-webpack-plugin' ) )( {
-			patterns: [ { from: 'src/block/block.json', to: 'block/block.json' } ],
+			patterns: [
+				{ from: 'src/block/block.json', to: 'block/block.json' },
+			],
 		} ),
 	],
 };

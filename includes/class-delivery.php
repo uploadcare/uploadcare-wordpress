@@ -713,15 +713,15 @@ class Delivery {
 	/**
 	 * Core compares the src filename with meta; CDN URLs with ops never match. Say yes for our URLs.
 	 *
-	 * @param bool   $match          Match.
+	 * @param bool   $matches          Match.
 	 * @param string $image_location URL.
 	 * @param array  $image_meta     Meta.
 	 * @param int    $attachment_id  ID.
 	 * @return bool
 	 */
-	public function filter_file_matches( $match, $image_location, $image_meta, $attachment_id ) {
-		if ( $match ) {
-			return $match;
+	public function filter_file_matches( $matches, $image_location, $image_meta, $attachment_id ) {
+		if ( $matches ) {
+			return $matches;
 		}
 		return CDN_URL::is_cdn_url( $image_location, Settings::cdn_base() ) && $this->should_deliver( $attachment_id );
 	}

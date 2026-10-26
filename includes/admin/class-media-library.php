@@ -283,8 +283,8 @@ class Media_Library {
 		if ( ! Settings::is_connected() || ! current_user_can( 'edit_post', $post->ID ) ) {
 			return $actions;
 		}
-		$url = static function ( $do ) use ( $post ) {
-			return wp_nonce_url( admin_url( 'admin-post.php?action=uploadcare_row_action&do=' . $do . '&id=' . $post->ID ), 'uploadcare_row_' . $post->ID );
+		$url = static function ( $row_action ) use ( $post ) {
+			return wp_nonce_url( admin_url( 'admin-post.php?action=uploadcare_row_action&do=' . $row_action . '&id=' . $post->ID ), 'uploadcare_row_' . $post->ID );
 		};
 		if ( Attachments::is_uploadcare( $post->ID ) ) {
 			$actions['uploadcare_copy'] = sprintf( '<a href="#" class="uploadcare-copy-url" data-url="%s">%s</a>', esc_attr( wp_get_attachment_url( $post->ID ) ), esc_html__( 'Copy CDN URL', 'uploadcare' ) );

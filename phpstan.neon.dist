@@ -8,6 +8,7 @@ parameters:
         - includes/
     scanFiles:
         - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+        - .dev/stubs/php-cli-tools.php
     bootstrapFiles:
         - .dev/phpstan-bootstrap.php
     treatPhpDocTypesAsCertain: false

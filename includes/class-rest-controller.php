@@ -9,6 +9,7 @@ namespace Uploadcare\WP;
 
 use WP_Error;
 use WP_REST_Request;
+use WP_REST_Response;
 use WP_REST_Server;
 
 defined( 'ABSPATH' ) || exit;
@@ -910,7 +911,7 @@ class REST_Controller {
 		if ( ! $token ) {
 			return new WP_Error( 'uploadcare_no_secret', __( 'A secret key is required for signed uploads.', 'uploadcare' ), array( 'status' => 400 ) );
 		}
-		$response = new \WP_REST_Response(
+		$response = new WP_REST_Response(
 			array(
 				'token'  => $token,
 				'expire' => time() + API_Client::TOKEN_TTL,

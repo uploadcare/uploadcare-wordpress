@@ -144,12 +144,12 @@ class Settings {
 
 	/**
 	 * @param string $key     Key.
-	 * @param mixed  $default Fallback if the key is unknown.
+	 * @param mixed  $fallback Fallback if the key is unknown.
 	 * @return mixed
 	 */
-	public static function get( $key, $default = null ) {
+	public static function get( $key, $fallback = null ) {
 		$all = self::get_all();
-		return array_key_exists( $key, $all ) ? $all[ $key ] : $default;
+		return array_key_exists( $key, $all ) ? $all[ $key ] : $fallback;
 	}
 
 	/**

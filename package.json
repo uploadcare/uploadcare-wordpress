@@ -20,6 +20,7 @@
     "@wordpress/dom-ready": "^5.0.0",
     "@wordpress/scripts": "^30.0.0",
     "@wordpress/server-side-render": "^7.0.0",
+    "copy-webpack-plugin": "^10.2.4",
     "typescript": "^5.9.3"
   },
   "dependencies": {
