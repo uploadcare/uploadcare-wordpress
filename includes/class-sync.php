@@ -122,7 +122,7 @@ class Sync {
 			// phpcs:enable
 			if ( $ok ) {
 				++$n;
-				if ( 'push' === $action ) {
+				if ( 'push' === $action && Attachments::exists( $id ) ) {
 					update_post_meta( $id, Attachments::META_STATUS, 'pending' );
 				}
 			}
@@ -133,6 +133,17 @@ class Sync {
 			wp_schedule_single_event( time() + 5, 'uploadcare_sync_single', array( 'batch' ) );
 		}
 		return $n;
+	}
+
+	/**
+	 * Drop queued jobs for an attachment (it is being deleted).
+	 *
+	 * @param int $attachment_id ID.
+	 */
+	public static function forget( $attachment_id ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- the plugin's own queue table.
+		$wpdb->delete( $wpdb->prefix . 'uploadcare_queue', array( 'attachment_id' => (int) $attachment_id ), array( '%d' ) );
 	}
 
 	/**
@@ -376,7 +387,7 @@ class Sync {
 		 * @param bool $can           Can sync.
 		 * @param int  $attachment_id Attachment ID.
 		 */
-		if ( ! apply_filters( 'uploadcare_can_sync_attachment', true, $attachment_id ) ) {
+		if ( ! apply_filters( 'uploadcare_can_sync_attachment', ! Attachments::is_temporary( $attachment_id ), $attachment_id ) ) {
 			return true;
 		}
 
@@ -435,7 +446,13 @@ class Sync {
 				'mime_type'         => get_post_mime_type( $attachment_id ),
 			);
 		}
-		Attachments::link( $attachment_id, $info, 'sync' );
+		if ( ! Attachments::link( $attachment_id, $info, 'sync' ) ) {
+			// The attachment was deleted while the file uploaded: remove the copy nobody uses.
+			if ( ! Attachments::exists( $attachment_id ) && 0 === Attachments::uuid_reference_count( $uuid, $attachment_id ) ) {
+				$api->delete_file( $uuid );
+			}
+			return true;
+		}
 		update_post_meta( $attachment_id, Attachments::META_LOCAL, $file ? '1' : '0' );
 		Log::info(
 			'Synced attachment',

@@ -108,8 +108,13 @@ class Attachments {
 	 */
 	public static function counts() {
 		global $wpdb;
-		$total  = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		$rows   = $wpdb->get_results( $wpdb->prepare( "SELECT meta_value AS status, COUNT(*) AS n FROM {$wpdb->postmeta} WHERE meta_key = %s GROUP BY meta_value", self::META_STATUS ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		// Only real attachments: not leftover rows of deleted posts, and not WordPress's temporary
+		// plugin/theme upload attachments (context "upgrader"), which are deleted after installing.
+		$real = "p.post_type = 'attachment' AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} c WHERE c.post_id = p.ID AND c.meta_key = '_wp_attachment_context' AND c.meta_value = 'upgrader' )";
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $real is a fixed SQL fragment.
+		$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} p WHERE {$real}" );
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT m.meta_value AS status, COUNT(*) AS n FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = %s AND {$real} GROUP BY m.meta_value", self::META_STATUS ), ARRAY_A );
+		// phpcs:enable
 		$counts = array(
 			'total'   => $total,
 			'synced'  => 0,
@@ -216,7 +221,10 @@ class Attachments {
 			return false;
 		}
 		$attachment_id = (int) $attachment_id;
-		$cdn           = CDN_URL::for( $info['uuid'], Settings::cdn_base() )->url();
+		if ( ! self::exists( $attachment_id ) ) {
+			return false; // Deleted meanwhile (e.g. while a sync was uploading): write nothing.
+		}
+		$cdn = CDN_URL::for( $info['uuid'], Settings::cdn_base() )->url();
 
 		update_post_meta( $attachment_id, self::META_UUID, $info['uuid'] );
 		update_post_meta( $attachment_id, self::META_CDN_URL, $cdn );
@@ -296,6 +304,10 @@ class Attachments {
 		foreach ( array( self::META_UUID, self::META_CDN_URL, self::META_OPS, self::META_FILE_INFO, self::META_SYNCED_AT, self::META_SOURCE, self::META_ERROR, self::META_DISABLED ) as $key ) {
 			delete_post_meta( $attachment_id, $key );
 		}
+		if ( ! self::exists( $attachment_id ) ) {
+			wp_cache_delete( 'uc_id_' . $uuid, 'uploadcare' );
+			return true;
+		}
 		update_post_meta( $attachment_id, self::META_STATUS, 'unlinked' );
 		$meta = wp_get_attachment_metadata( $attachment_id );
 		if ( is_array( $meta ) && isset( $meta['uploadcare'] ) ) {
@@ -314,6 +326,9 @@ class Attachments {
 	 * @param string $message       Message.
 	 */
 	public static function mark_error( $attachment_id, $message ) {
+		if ( ! self::exists( (int) $attachment_id ) ) {
+			return;
+		}
 		update_post_meta( (int) $attachment_id, self::META_STATUS, 'error' );
 		update_post_meta( (int) $attachment_id, self::META_ERROR, sanitize_text_field( $message ) );
 	}
@@ -666,6 +681,7 @@ class Attachments {
 	 * @param int $post_id Attachment ID.
 	 */
 	public function on_delete_attachment( $post_id ) {
+		Sync::forget( (int) $post_id );
 		$uuid = self::get_uuid( $post_id );
 		if ( '' === $uuid ) {
 			return;
@@ -708,10 +724,66 @@ class Attachments {
 		if ( self::get_uuid( $post_id ) || ! Settings::get( 'sync_auto_new_uploads' ) || ! Settings::is_connected() ) {
 			return;
 		}
+		if ( self::is_temporary( $post_id ) ) {
+			return; // A plugin or theme zip being installed, not media.
+		}
 		if ( ! empty( $GLOBALS['uploadcare_creating_attachment'] ) ) {
 			return;
 		}
 		Sync::queue( array( (int) $post_id ), 'auto' );
+	}
+
+	/**
+	 * Whether the attachment still exists. Reads the database directly: a long-running request
+	 * (such as a sync uploading a large file) may hold a cached copy of a post deleted meanwhile.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return bool
+	 */
+	public static function exists( $attachment_id ) {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- must bypass the object cache.
+		return $attachment_id > 0 && 'attachment' === $wpdb->get_var( $wpdb->prepare( "SELECT post_type FROM {$wpdb->posts} WHERE ID = %d", (int) $attachment_id ) );
+	}
+
+	/**
+	 * WordPress's temporary attachment for a plugin or theme zip uploaded to be installed.
+	 * It is deleted once the install finishes, so it must never be synced.
+	 *
+	 * @param int $attachment_id ID.
+	 * @return bool
+	 */
+	public static function is_temporary( $attachment_id ) {
+		return 'upgrader' === get_post_meta( (int) $attachment_id, '_wp_attachment_context', true );
+	}
+
+	/**
+	 * IDs of real, synced attachments.
+	 *
+	 * @return int[]
+	 */
+	public static function synced_ids() {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- bulk lookup for queueing; must be fresh.
+		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id AND p.post_type = 'attachment' WHERE m.meta_key = %s AND m.meta_value = 'synced'", self::META_STATUS ) );
+		return array_map( 'intval', $ids );
+	}
+
+	/** Option recording that leftover rows of deleted attachments were cleaned up. */
+	const ORPHANS_CLEANED_OPTION = 'uploadcare_orphans_cleaned';
+
+	/**
+	 * Delete Uploadcare metadata left behind by attachments that no longer exist.
+	 * Earlier builds could write it after an attachment was deleted (see link()).
+	 *
+	 * @return int Rows deleted.
+	 */
+	public static function delete_orphaned_meta() {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- one-off cleanup of rows with no post.
+		$deleted = (int) $wpdb->query( $wpdb->prepare( "DELETE m FROM {$wpdb->postmeta} m LEFT JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.ID IS NULL AND m.meta_key LIKE %s", $wpdb->esc_like( '_uploadcare_' ) . '%' ) );
+		update_option( self::ORPHANS_CLEANED_OPTION, '1', false );
+		return $deleted;
 	}
 
 	/**

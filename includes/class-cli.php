@@ -356,8 +356,6 @@ class CLI {
 		if ( $args ) {
 			return array_map( 'absint', $args );
 		}
-		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-		return array_map( 'intval', $wpdb->get_col( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value = 'synced'", Attachments::META_STATUS ) ) );
+		return Attachments::synced_ids();
 	}
 }

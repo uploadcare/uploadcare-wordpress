@@ -113,6 +113,10 @@ final class Plugin {
 
 	/** Run version-based upgrade routines. */
 	public function maybe_upgrade() {
+		if ( '1' !== get_option( Attachments::ORPHANS_CLEANED_OPTION ) ) {
+			// Runs once, even on sites that already have this version installed.
+			Attachments::delete_orphaned_meta();
+		}
 		$installed = get_option( 'uploadcare_version', '' );
 		if ( UPLOADCARE_VERSION === $installed ) {
 			return;
