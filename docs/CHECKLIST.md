@@ -25,6 +25,10 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 - [x] Signed uploads in the browser — `from_url` upload carried `signature` and `expire` and succeeded (2026-10-25)
 - [ ] Signed uploads with the JWT (Bearer) token on a project with Signed Uploads on: media modal, block editor, URL source and a file over 25 MiB
 - [x] Re-test on wordpress.uc-demo.site after installing the fixes: video import and adaptive playback, block editor image sizes, uploader previews and image editor on the legacy CDN host (2026-10-25)
+- [ ] Signed delivery on a project with a signing secret: images and the MP4 fallback load from `*.s.ucarecd.net`
+- [ ] Browse files search and upload tags against a real project (`/files/search/` needs the secret key)
+- [ ] Remove background on a plan with the add-on
+- [ ] Fresh install on a project created after 4 Sep 2025: URLs use the `*.ucarecd.net` subdomain from the first upload
 - [ ] Custom CDN domain (CNAME)
 - [ ] GIF-to-video on a plan that supports it
 - [ ] Multisite (network-activated and per-site)
@@ -47,8 +51,9 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 
 ## WordPress.org listing
 
-- [ ] Banner (772×250 and 1544×500) and icon (128×128 and 256×256) in `/assets`
-- [ ] Screenshots matching the readme captions
+- [x] Banner (772×250 and 1544×500), icon (128, 256 and SVG) and 5 screenshots in `.wordpress-org/`, ready to copy into SVN `/assets`
+- [x] Screenshots matching the readme captions
+- [x] New listing copy (short description kept under the 150-character limit)
 - [ ] Confirm the release ships as an update to the existing `uploadcare` slug
 - [ ] Final readme review (Tested up to, Stable tag, changelog)
 
@@ -62,9 +67,11 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 
 ## Nice to have
 
-- [ ] Uploadcare add-ons in the Media Library: background removal, virus scan on upload, automatic alt text
-- [ ] Signed delivery URLs for private files
-- [ ] JWT signed uploads (Uploadcare's newer, scope-limited method)
+- [x] Remove background (remove_bg add-on) in the Media Library
+- [ ] Virus scan on upload and automatic alt text add-ons
+- [x] Signed delivery URLs (optional setting)
+- [x] JWT signed uploads
+- [ ] AI Image Editor: left out on purpose until it leaves beta
 - [ ] Server-side video posters
 - [ ] WooCommerce product gallery and Elementor background integrations
 - [ ] Usage panel (storage and bandwidth from the project)

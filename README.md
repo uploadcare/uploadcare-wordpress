@@ -23,7 +23,11 @@ This works in the block editor, the classic editor, widgets, and page builders s
 
 **Editing tools.** Open any image in the Uploadcare image editor to crop, rotate, tune and add filters. Edit it from the Media Library to change it everywhere it's used, or from the Image block toolbar to change it in that post only. The original file is never touched, and edits can be reset at any time. The Image block also gets an Uploadcare panel for transformations with a live preview. The Video block gets a player panel. There is also a dedicated Uploadcare Image block and an `[uploadcare]` shortcode.
 
-**Media Library sync.** Files sync to Uploadcare in the background. You can import existing files from your Uploadcare project, offload local files to free disk space, and restore them later. Webhooks keep WordPress up to date when files change or are deleted in Uploadcare.
+**Media Library sync.** Files sync to Uploadcare in the background. You can search your Uploadcare project and import files from it, offload local files to free disk space, and restore them later. Every upload is tagged (by default with `wordpress` and the site's host) so you can tell where files came from. Webhooks keep WordPress up to date when files change, are deleted or are flagged by the virus scan.
+
+**Remove background.** One click on an image creates a copy with the background removed, using Uploadcare's add-on.
+
+**Security.** Signed uploads use short-lived tokens. Optional signed delivery serves files from your project's secure domain with expiring links.
 
 **Safe by design.**
 
