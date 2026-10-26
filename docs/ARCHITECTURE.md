@@ -98,6 +98,6 @@ Verified against the live CDN (2026-10-24): `quality/smart` OK, `format/avif` 40
 | `GET sync/status`, `POST sync/start|run|stop|retry` | manage_options | bulk sync |
 | `GET files` | upload_files | browse project files (import UI) |
 | `POST files/import` | upload_files | import UUIDs as attachments |
-| `GET signature` | upload_files | secure-upload signature |
+| `GET token` | upload_files | short-lived Upload API JWT for signed uploads (`Cache-Control: no-store`) |
 | `POST webhook` | public + HMAC | inbound webhooks |
 | `GET log`, `DELETE log` | manage_options | debug log |

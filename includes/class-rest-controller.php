@@ -225,10 +225,10 @@ class REST_Controller {
 
 		register_rest_route(
 			self::NS,
-			'/signature',
+			'/token',
 			array(
 				'methods'             => WP_REST_Server::READABLE,
-				'callback'            => array( $this, 'signature' ),
+				'callback'            => array( $this, 'token' ),
 				'permission_callback' => array( $this, 'can_upload' ),
 			)
 		);
@@ -732,19 +732,28 @@ class REST_Controller {
 		);
 	}
 
-	/** @return array|WP_Error */
-	public function signature() {
+	/**
+	 * Short-lived Upload API token for the browser uploader. Lifetime and scope are fixed here,
+	 * never taken from the request. REST cookie auth already requires a valid nonce.
+	 *
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function token() {
 		if ( ! Settings::get( 'uploader_secure_uploads' ) ) {
 			return new WP_Error( 'uploadcare_secure_disabled', __( 'Signed uploads are disabled.', 'uploadcare' ), array( 'status' => 400 ) );
 		}
-		$sig = API_Client::from_settings()->secure_signature( 1800 );
-		if ( ! $sig ) {
+		$token = API_Client::from_settings()->auth_token( get_current_user_id(), API_Client::TOKEN_TTL );
+		if ( ! $token ) {
 			return new WP_Error( 'uploadcare_no_secret', __( 'A secret key is required for signed uploads.', 'uploadcare' ), array( 'status' => 400 ) );
 		}
-		return array(
-			'secureSignature' => $sig['signature'],
-			'secureExpire'    => (string) $sig['expire'],
+		$response = new \WP_REST_Response(
+			array(
+				'token'  => $token,
+				'expire' => time() + API_Client::TOKEN_TTL,
+			)
 		);
+		$response->header( 'Cache-Control', 'no-store, private' );
+		return $response;
 	}
 
 	/**

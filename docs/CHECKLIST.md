@@ -23,6 +23,7 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 - [x] Real upgrade from v3.1.0 — `.dev/upgrade-test.sh` installs v3.1.0 from WordPress.org, creates media and posts through v3's own code, upgrades in place and compares every image: PASS (2026-10-25)
 - [x] Webhooks end to end over public HTTPS — wordpress.uc-demo.site (LiteSpeed, security and cache plugins): signed `file.deleted` accepted within a second, forged requests rejected (2026-10-25). Found and fixed: saving settings erased the webhook secret
 - [x] Signed uploads in the browser — `from_url` upload carried `signature` and `expire` and succeeded (2026-10-25)
+- [ ] Signed uploads with the JWT (Bearer) token on a project with Signed Uploads on: media modal, block editor, URL source and a file over 25 MiB
 - [x] Re-test on wordpress.uc-demo.site after installing the fixes: video import and adaptive playback, block editor image sizes, uploader previews and image editor on the legacy CDN host (2026-10-25)
 - [ ] Custom CDN domain (CNAME)
 - [ ] GIF-to-video on a plan that supports it

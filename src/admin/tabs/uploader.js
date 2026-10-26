@@ -338,7 +338,7 @@ export default function UploaderTab( { settings: s, update, meta } ) {
 					__nextHasNoMarginBottom
 					label={ __( 'Signed uploads', 'uploadcare' ) }
 					help={ __(
-						'Requires a signature from this site for every upload. Turn on "Signed uploads" in your Uploadcare project too.',
+						'Each upload carries a short-lived token from this site, so only signed-in authors can upload to your project. Turn on "Signed uploads" in your Uploadcare project too.',
 						'uploadcare'
 					) }
 					checked={ s.uploader_secure_uploads }

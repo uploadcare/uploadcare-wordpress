@@ -435,17 +435,12 @@ final class API_Client {
 				$body[ 'metadata[' . preg_replace( '/[^A-Za-z0-9_\-]/', '', $k ) . ']' ] = (string) $v;
 			}
 		}
-		$sig = $this->secure_signature();
-		if ( $sig ) {
-			$body['signature'] = $sig['signature'];
-			$body['expire']    = $sig['expire'];
-		}
 		$response = wp_remote_post(
 			self::UPLOAD_BASE . '/from_url/',
 			array(
 				'timeout' => 30,
 				'body'    => $body,
-				'headers' => array( 'User-Agent' => self::user_agent() ),
+				'headers' => $this->upload_headers( array( 'User-Agent' => self::user_agent() ) ),
 			)
 		);
 		return $this->handle_upload_response( $response );
@@ -500,9 +495,11 @@ final class API_Client {
 			self::UPLOAD_BASE . '/base/',
 			array(
 				'timeout' => 120,
-				'headers' => array(
-					'Content-Type' => $content_type,
-					'User-Agent'   => self::user_agent(),
+				'headers' => $this->upload_headers(
+					array(
+						'Content-Type' => $content_type,
+						'User-Agent'   => self::user_agent(),
+					)
 				),
 				'body'    => $body,
 			)
@@ -535,9 +532,11 @@ final class API_Client {
 				self::UPLOAD_BASE . '/multipart/start/',
 				array(
 					'timeout' => 30,
-					'headers' => array(
-						'Content-Type' => $content_type,
-						'User-Agent'   => self::user_agent(),
+					'headers' => $this->upload_headers(
+						array(
+							'Content-Type' => $content_type,
+							'User-Agent'   => self::user_agent(),
+						)
 					),
 					'body'    => $body,
 				)
@@ -599,9 +598,11 @@ final class API_Client {
 				self::UPLOAD_BASE . '/multipart/complete/',
 				array(
 					'timeout' => 60,
-					'headers' => array(
-						'Content-Type' => $content_type,
-						'User-Agent'   => self::user_agent(),
+					'headers' => $this->upload_headers(
+						array(
+							'Content-Type' => $content_type,
+							'User-Agent'   => self::user_agent(),
+						)
 					),
 					'body'    => $body,
 				)
@@ -614,7 +615,7 @@ final class API_Client {
 	}
 
 	/**
-	 * Common Upload API form fields (key, store, metadata, signature).
+	 * Common Upload API form fields (key, store, metadata). Auth goes in upload_headers().
 	 *
 	 * @param array $args store, metadata.
 	 * @return array<string,string>
@@ -628,11 +629,6 @@ final class API_Client {
 			foreach ( $args['metadata'] as $k => $v ) {
 				$fields[ 'metadata[' . preg_replace( '/[^A-Za-z0-9_\-]/', '', $k ) . ']' ] = (string) $v;
 			}
-		}
-		$sig = $this->secure_signature();
-		if ( $sig ) {
-			$fields['signature'] = $sig['signature'];
-			$fields['expire']    = (string) $sig['expire'];
 		}
 		return $fields;
 	}
@@ -666,22 +662,77 @@ final class API_Client {
 		return $ft['type'] ? $ft['type'] : 'application/octet-stream';
 	}
 
+	/** Upload API endpoints an upload token may call. Without /multipart/* large files fail; without /from_url/ URL and cloud sources fail. */
+	const UPLOAD_SCOPE = array( '/base/', '/multipart/*', '/from_url/', '/group/' );
+
+	/** Default upload token lifetime in seconds. */
+	const TOKEN_TTL = 1800;
+
 	/**
-	 * Secure upload signature (HMAC-SHA256 of expire timestamp with secret key).
-	 * Only returned when "signed uploads" is enabled in settings.
+	 * Upload API access token: an HS256 JWT keyed with the raw SHA-256 digest of the secret key.
+	 * Credentials are only checked when the project has signed uploads on, so sending one is harmless otherwise.
 	 *
-	 * @param int $ttl Seconds until expiry.
-	 * @return array{signature:string,expire:int}|null
+	 * @param int      $user_id WordPress user ID for the sub claim (0 for none, e.g. cron).
+	 * @param int      $ttl     Lifetime in seconds; at most 24 hours.
+	 * @param int|null $now     Issue time (for tests).
+	 * @return string|null Token, or null without a secret key.
 	 */
-	public function secure_signature( $ttl = 1800 ) {
+	public function auth_token( $user_id = 0, $ttl = self::TOKEN_TTL, $now = null ) {
 		if ( '' === $this->secret_key ) {
 			return null;
 		}
-		$expire = time() + max( 60, (int) $ttl );
-		return array(
-			'signature' => hash_hmac( 'sha256', (string) $expire, $this->secret_key ),
-			'expire'    => $expire,
+		$iat     = null === $now ? time() : (int) $now;
+		$payload = array(
+			'iat' => $iat,
+			'exp' => $iat + min( DAY_IN_SECONDS, max( 60, (int) $ttl ) ),
 		);
+		if ( $user_id > 0 ) {
+			$payload['sub'] = (string) (int) $user_id;
+		}
+		$payload['uc'] = array( 'restrictions' => array( 'scope' => self::UPLOAD_SCOPE ) );
+		$encode        = static function ( $data ) {
+			return rtrim( strtr( base64_encode( $data ), '+/', '-_' ), '=' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- base64url for the JWT.
+		};
+		$signing_input = $encode(
+			(string) wp_json_encode(
+				array(
+					'alg' => 'HS256',
+					'typ' => 'JWT',
+				)
+			)
+		) . '.' . $encode( (string) wp_json_encode( $payload, JSON_UNESCAPED_SLASHES ) );
+		return $signing_input . '.' . $encode( hash_hmac( 'sha256', $signing_input, hash( 'sha256', $this->secret_key, true ), true ) );
+	}
+
+	/**
+	 * Add the upload token to Upload API headers. Only one credential may be sent: with both a
+	 * signature and a token, the API checks the signature and ignores the token.
+	 *
+	 * @param array $headers Headers.
+	 * @return array
+	 */
+	private function upload_headers( array $headers ) {
+		$token = $this->auth_token( function_exists( 'get_current_user_id' ) ? get_current_user_id() : 0 );
+		if ( $token ) {
+			$headers['Authorization'] = 'Bearer ' . $token;
+		}
+		return $headers;
+	}
+
+	/**
+	 * Clear messages for Upload API token errors.
+	 *
+	 * @param string $code Upload API error_code.
+	 * @return string '' for other errors.
+	 */
+	private static function token_error_message( $code ) {
+		$messages = array(
+			'AccessTokenInvalidError'      => __( 'Uploadcare rejected the upload token. Check the secret key in the plugin settings.', 'uploadcare' ),
+			'AccessTokenExpiredError'      => __( 'The upload token expired. Try the upload again.', 'uploadcare' ),
+			'ScopeForbiddenError'          => __( 'The upload token does not allow this kind of upload.', 'uploadcare' ),
+			'OperationsLimitExceededError' => __( 'The upload token has no uploads left. Try the upload again.', 'uploadcare' ),
+		);
+		return isset( $messages[ $code ] ) ? $messages[ $code ] : '';
 	}
 
 	/**
@@ -698,8 +749,17 @@ final class API_Client {
 		if ( $code >= 200 && $code < 300 && is_array( $data ) ) {
 			return $data;
 		}
-		$msg = is_array( $data ) && isset( $data['error']['content'] ) ? $data['error']['content'] : ( is_array( $data ) && isset( $data['error'] ) && is_string( $data['error'] ) ? $data['error'] : $raw );
-		return new WP_Error( 'uploadcare_upload_error', $msg ? $msg : sprintf( 'HTTP %d', $code ), array( 'status' => $code ) );
+		$msg        = is_array( $data ) && isset( $data['error']['content'] ) ? $data['error']['content'] : ( is_array( $data ) && isset( $data['error'] ) && is_string( $data['error'] ) ? $data['error'] : $raw );
+		$error_code = is_array( $data ) && isset( $data['error']['error_code'] ) ? (string) $data['error']['error_code'] : '';
+		$friendly   = self::token_error_message( $error_code );
+		return new WP_Error(
+			'' !== $friendly ? 'uploadcare_' . strtolower( (string) preg_replace( '/(?<!^)[A-Z]/', '_$0', $error_code ) ) : 'uploadcare_upload_error',
+			'' !== $friendly ? $friendly : ( $msg ? $msg : sprintf( 'HTTP %d', $code ) ),
+			array(
+				'status'     => $code,
+				'error_code' => $error_code,
+			)
+		);
 	}
 
 	/** @return string */

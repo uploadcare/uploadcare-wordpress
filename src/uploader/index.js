@@ -97,15 +97,14 @@ export function createContext( {
 		} );
 	}
 	if ( cfg.secureUploads ) {
-		config.secureUploadsSignatureResolver = async () => {
-			try {
-				return await apiFetch( {
-					path: `/${ cfg.restNamespace }/signature`,
-				} );
-			} catch ( e ) {
-				return null;
-			}
-		};
+		// Signed uploads use a short-lived JWT. It must be set as a property (a function can't
+		// be an attribute); File Uploader refreshes it shortly before it expires.
+		config.authToken = async () =>
+			(
+				await apiFetch( {
+					path: `/${ cfg.restNamespace }/token`,
+				} )
+			).token;
 	}
 	themeStyle( sol );
 	root.append( config, provider, sol );
