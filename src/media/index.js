@@ -187,6 +187,11 @@ if ( media && UC ) {
 	/* upload.php: header button                                          */
 	/* ---------------------------------------------------------------- */
 	const addHeaderButton = () => {
+		// Only on Media → Library. This script also loads wherever another plugin calls
+		// wp_enqueue_media(), and other screens (Plugins, Posts) have their own title buttons.
+		if ( window.pagenow !== 'upload' ) {
+			return;
+		}
 		const anchor = document.querySelector( '.wrap .page-title-action' );
 		if (
 			! anchor ||
