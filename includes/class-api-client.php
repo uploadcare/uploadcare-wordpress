@@ -185,6 +185,42 @@ final class API_Client {
 		return array_slice( array_values( $out ), 0, self::MAX_TAGS );
 	}
 
+	/** Add-ons the plugin may run. */
+	const ADDONS = array( 'remove_bg' );
+
+	/**
+	 * POST /addons/{name}/execute/ — start an add-on job on a file.
+	 *
+	 * @param string $name   Add-on, e.g. remove_bg.
+	 * @param string $uuid   Target file.
+	 * @param array  $params Add-on parameters (optional).
+	 * @return array|WP_Error {request_id}
+	 */
+	public function execute_addon( $name, $uuid, array $params = array() ) {
+		if ( ! in_array( $name, self::ADDONS, true ) ) {
+			return new WP_Error( 'uploadcare_unknown_addon', __( 'Unknown add-on.', 'uploadcare' ) );
+		}
+		$body = array( 'target' => $this->uuid( $uuid ) );
+		if ( $params ) {
+			$body['params'] = $params;
+		}
+		return $this->request( 'POST', '/addons/' . $name . '/execute/', array(), $body );
+	}
+
+	/**
+	 * GET /addons/{name}/execute/status/?request_id=
+	 *
+	 * @param string $name       Add-on.
+	 * @param string $request_id Job ID from execute_addon().
+	 * @return array|WP_Error {status: in_progress|done|error|unknown, result: {file_id}}
+	 */
+	public function addon_status( $name, $request_id ) {
+		if ( ! in_array( $name, self::ADDONS, true ) ) {
+			return new WP_Error( 'uploadcare_unknown_addon', __( 'Unknown add-on.', 'uploadcare' ) );
+		}
+		return $this->request( 'GET', '/addons/' . $name . '/execute/status/', array( 'request_id' => (string) $request_id ) );
+	}
+
 	/**
 	 * Follow a `next` URL from list_files().
 	 *

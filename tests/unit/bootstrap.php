@@ -17,6 +17,24 @@ define( 'HOUR_IN_SECONDS', 3600 );
 define( 'DAY_IN_SECONDS', 86400 );
 define( 'MB_IN_BYTES', 1048576 );
 
+if ( ! class_exists( 'WP_Error' ) ) {
+	// Minimal stand-in for unit tests.
+	class WP_Error { // phpcs:ignore
+		public $code;
+		public $message;
+		public function __construct( $code = '', $message = '' ) {
+			$this->code    = $code;
+			$this->message = $message;
+		}
+		public function get_error_code() {
+			return $this->code;
+		}
+		public function get_error_message() {
+			return $this->message;
+		}
+	}
+}
+
 require_once UPLOADCARE_PATH . 'includes/class-cdn-url.php';
 require_once UPLOADCARE_PATH . 'includes/class-settings.php';
 require_once UPLOADCARE_PATH . 'includes/class-api-client.php';

@@ -122,6 +122,34 @@ class REST_Controller {
 			)
 		);
 
+		register_rest_route(
+			self::NS,
+			'/attachments/(?P<id>\d+)/remove-bg',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'remove_bg_start' ),
+					'permission_callback' => array( $this, 'can_remove_bg' ),
+					'args'                => $id_arg,
+				),
+				array(
+					'methods'             => WP_REST_Server::READABLE,
+					'callback'            => array( $this, 'remove_bg_status' ),
+					'permission_callback' => array( $this, 'can_remove_bg' ),
+					'args'                => array_merge(
+						$id_arg,
+						array(
+							'request_id' => array(
+								'type'     => 'string',
+								'required' => true,
+								'pattern'  => '^[0-9a-zA-Z-]{1,64}$',
+							),
+						)
+					),
+				),
+			)
+		);
+
 		foreach ( array( 'sync', 'unlink', 'restore', 'offload', 'toggle-delivery', 'ops' ) as $action ) {
 			register_rest_route(
 				self::NS,
@@ -604,6 +632,104 @@ class REST_Controller {
 			'ok'         => true,
 			'attachment' => wp_prepare_attachment_for_js( $id ),
 		);
+	}
+
+	/**
+	 * Remove background needs to edit the image and to add a new file to the library.
+	 *
+	 * @param WP_REST_Request $r Request.
+	 * @return bool
+	 */
+	public function can_remove_bg( WP_REST_Request $r ) {
+		return current_user_can( 'upload_files' ) && current_user_can( 'edit_post', (int) $r['id'] );
+	}
+
+	/**
+	 * Start a remove_bg job for an image.
+	 *
+	 * @param WP_REST_Request $r Request.
+	 * @return array|WP_Error {request_id}
+	 */
+	public function remove_bg_start( WP_REST_Request $r ) {
+		$id = (int) $r['id'];
+		if ( ! Attachments::is_editable( $id ) ) {
+			return new WP_Error( 'uploadcare_not_editable', __( 'Only images on Uploadcare can have their background removed.', 'uploadcare' ), array( 'status' => 400 ) );
+		}
+		$res = API_Client::from_settings()->execute_addon( 'remove_bg', Attachments::get_uuid( $id ) );
+		if ( is_wp_error( $res ) ) {
+			return self::addon_error( $res );
+		}
+		if ( empty( $res['request_id'] ) ) {
+			return new WP_Error( 'uploadcare_addon', __( 'Uploadcare did not start the job.', 'uploadcare' ), array( 'status' => 502 ) );
+		}
+		return array( 'request_id' => (string) $res['request_id'] );
+	}
+
+	/**
+	 * Check a remove_bg job. When it's done, the result (a new file) becomes a new attachment.
+	 *
+	 * @param WP_REST_Request $r Request.
+	 * @return array|WP_Error {status, attachment?}
+	 */
+	public function remove_bg_status( WP_REST_Request $r ) {
+		$id  = (int) $r['id'];
+		$api = API_Client::from_settings();
+		$res = $api->addon_status( 'remove_bg', (string) $r['request_id'] );
+		if ( is_wp_error( $res ) ) {
+			return self::addon_error( $res );
+		}
+		$status = isset( $res['status'] ) ? (string) $res['status'] : 'unknown';
+		if ( 'done' !== $status ) {
+			if ( in_array( $status, array( 'error', 'unknown' ), true ) ) {
+				return new WP_Error( 'uploadcare_addon_failed', __( 'Uploadcare could not remove the background from this image.', 'uploadcare' ), array( 'status' => 502 ) );
+			}
+			return array( 'status' => $status );
+		}
+		$uuid = isset( $res['result']['file_id'] ) ? (string) $res['result']['file_id'] : '';
+		$info = '' !== $uuid ? $api->get_file( $uuid ) : new WP_Error( 'uploadcare_addon', __( 'The result file is missing.', 'uploadcare' ) );
+		if ( is_wp_error( $info ) ) {
+			return self::addon_error( $info );
+		}
+		$original = get_post( $id );
+		$new_id   = Attachments::create_from_file_info(
+			$info,
+			array(
+				'post_parent' => $original ? (int) $original->post_parent : 0,
+				/* translators: %s: original image title */
+				'title'       => sprintf( __( '%s (background removed)', 'uploadcare' ), $original ? $original->post_title : '' ),
+				'alt'         => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ),
+				'source'      => 'remove_bg',
+			)
+		);
+		if ( is_wp_error( $new_id ) ) {
+			$new_id->add_data( array( 'status' => 500 ) );
+			return $new_id;
+		}
+		return array(
+			'status'     => 'done',
+			'attachment' => wp_prepare_attachment_for_js( $new_id ),
+		);
+	}
+
+	/**
+	 * Explain add-on errors, e.g. when the plan doesn't include the add-on.
+	 *
+	 * @param WP_Error $error Error.
+	 * @return WP_Error
+	 */
+	private static function addon_error( WP_Error $error ) {
+		$data = $error->get_error_data();
+		$code = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 502;
+		if ( in_array( $code, array( 402, 403 ), true ) ) {
+			return new WP_Error(
+				'uploadcare_addon_unavailable',
+				/* translators: %s: error detail from Uploadcare */
+				sprintf( __( 'Remove background is not available on this Uploadcare project. Check your plan in the Uploadcare dashboard. (%s)', 'uploadcare' ), $error->get_error_message() ),
+				array( 'status' => 400 )
+			);
+		}
+		$error->add_data( array( 'status' => $code >= 400 && $code < 600 ? $code : 502 ) );
+		return $error;
 	}
 
 	/**

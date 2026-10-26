@@ -1,6 +1,6 @@
 <?php
 /**
- * File tags and search client methods.
+ * API client requests: tags, search and add-ons.
  *
  * @package Uploadcare
  */
@@ -10,7 +10,7 @@ namespace Uploadcare\WP\Tests\Unit;
 use Brain\Monkey\Functions;
 use Uploadcare\WP\API_Client;
 
-class ApiClientTagsSearchTest extends Unit_Test_Case {
+class ApiClientRequestsTest extends Unit_Test_Case {
 
 	/** @var array Captured requests. */
 	private $requests = array();
@@ -109,5 +109,31 @@ class ApiClientTagsSearchTest extends Unit_Test_Case {
 		$out  = API_Client::clean_tags( $tags );
 		$this->assertSame( array( 'wordpress', 'example.com', '1' ), array_slice( $out, 0, 3 ) );
 		$this->assertCount( 50, $out );
+	}
+
+	public function test_execute_addon_posts_the_target_and_params() {
+		$this->response = array( 'request_id' => 'abc-123' );
+		$res            = $this->client()->execute_addon( 'remove_bg', '01aba06a-465e-483b-b6c5-572fbb395cbc', array( 'crop' => true ) );
+		$this->assertSame( array( 'request_id' => 'abc-123' ), $res );
+		$req = $this->last();
+		$this->assertSame( array( 'POST', '/addons/remove_bg/execute/' ), array( $req['method'], $req['path'] ) );
+		$this->assertSame( array( 'target' => '01aba06a-465e-483b-b6c5-572fbb395cbc', 'params' => array( 'crop' => true ) ), $req['body'] );
+
+		$this->client()->execute_addon( 'remove_bg', '01aba06a-465e-483b-b6c5-572fbb395cbc' );
+		$this->assertArrayNotHasKey( 'params', $this->last()['body'], 'params are optional' );
+	}
+
+	public function test_addon_status_passes_the_request_id_as_a_query_param() {
+		$this->response = array( 'status' => 'done', 'result' => array( 'file_id' => 'b6d7b8f7-a982-4719-bc0b-3c00f2b56b06' ) );
+		$res            = $this->client()->addon_status( 'remove_bg', 'abc-123' );
+		$this->assertSame( 'done', $res['status'] );
+		$req = $this->last();
+		$this->assertSame( array( 'GET', '/addons/remove_bg/execute/status/', 'request_id=abc-123' ), array( $req['method'], $req['path'], $req['query'] ) );
+	}
+
+	public function test_unknown_addons_are_refused() {
+		Functions\when( '__' )->returnArg();
+		$this->assertInstanceOf( \WP_Error::class, $this->client()->execute_addon( '../files', 'x' ) );
+		$this->assertCount( 0, $this->requests );
 	}
 }

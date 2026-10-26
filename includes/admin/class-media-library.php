@@ -356,6 +356,9 @@ class Media_Library {
 			$html .= '<p class="uploadcare-edit-actions" data-id="' . esc_attr( (string) $post->ID ) . '" data-uuid="' . esc_attr( $uuid ) . '">';
 			$html .= '<button type="button" class="button uploadcare-edit-image">' . esc_html__( 'Edit with Uploadcare', 'uploadcare' ) . '</button> ';
 			$html .= '<button type="button" class="button-link uploadcare-reset-image"' . ( '' === $ops ? ' hidden' : '' ) . '>' . esc_html__( 'Reset edits', 'uploadcare' ) . '</button>';
+			$html .= '</p><p class="uploadcare-edit-actions" data-id="' . esc_attr( (string) $post->ID ) . '" data-uuid="' . esc_attr( $uuid ) . '">';
+			$html .= '<button type="button" class="button uploadcare-remove-bg">' . esc_html__( 'Remove background', 'uploadcare' ) . '</button>';
+			$html .= ' <span class="uploadcare-remove-bg__status" aria-live="polite"></span>';
 			$html .= '</p><p class="description">' . esc_html__( 'Edits apply wherever this image is used. The original file is never changed.', 'uploadcare' ) . '</p>';
 		}
 		$html .= '</div>';

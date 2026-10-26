@@ -338,6 +338,73 @@ if ( media && UC ) {
 		}
 	} );
 
+	/* ---------------------------------------------------------------- */
+	/* Remove background (remove_bg add-on): the result is a new image    */
+	/* ---------------------------------------------------------------- */
+	const sleep = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
+
+	document.addEventListener( 'click', async ( e ) => {
+		const button = e.target.closest?.( '.uploadcare-remove-bg' );
+		const actions = button?.closest( '.uploadcare-edit-actions' );
+		if ( ! actions ) {
+			return;
+		}
+		e.preventDefault();
+		const id = Number( actions.dataset.id );
+		const status = actions.querySelector( '.uploadcare-remove-bg__status' );
+		const path = `/${ cfg.restNamespace }/attachments/${ id }/remove-bg`;
+		button.disabled = true;
+		status.textContent = __( 'Removing background…', 'uploadcare' );
+		try {
+			const { request_id: requestId } = await apiFetch( {
+				path,
+				method: 'POST',
+			} );
+			// Usually takes a few seconds; give up after about two minutes.
+			for ( let i = 0; i < 60; i++ ) {
+				await sleep( 2000 );
+				const res = await apiFetch( {
+					path: `${ path }?request_id=${ encodeURIComponent(
+						requestId
+					) }`,
+				} );
+				if ( res.status === 'done' && res.attachment ) {
+					const model = media.model.Attachment.create(
+						res.attachment
+					);
+					media.frames?.browse
+						?.state?.()
+						?.get?.( 'library' )
+						?.add?.( model, { at: 0 } );
+					media.frame
+						?.state?.()
+						?.get?.( 'library' )
+						?.add?.( model, { at: 0 } );
+					status.textContent = '';
+					UC.notify(
+						__(
+							'Background removed. The new image was added to the Media Library.',
+							'uploadcare'
+						),
+						'success'
+					);
+					return;
+				}
+			}
+			throw new Error(
+				__(
+					'Removing the background is taking longer than expected. The new image will appear in Uploadcare when it is ready.',
+					'uploadcare'
+				)
+			);
+		} catch ( err ) {
+			status.textContent = '';
+			UC.notify( err.message || String( err ), 'error' );
+		} finally {
+			button.disabled = false;
+		}
+	} );
+
 	/* Copy CDN URL row action (list mode). */
 	document.addEventListener( 'click', ( e ) => {
 		const link = e.target.closest?.( '.uploadcare-copy-url' );

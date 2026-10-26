@@ -70,6 +70,7 @@ class AttachmentsTest extends Test_Case {
 
 		$fields = ( new \Uploadcare\WP\Admin\Media_Library() )->fields( array(), get_post( $id ) );
 		$this->assertStringContainsString( 'uploadcare-edit-image', $fields['uploadcare_info']['html'] );
+		$this->assertStringContainsString( 'uploadcare-remove-bg', $fields['uploadcare_info']['html'] );
 		$this->assertTrue( wp_prepare_attachment_for_js( $id )['uploadcare']['editable'] );
 
 		// The editor's result ends with a bare "preview"; it is stored without it.
