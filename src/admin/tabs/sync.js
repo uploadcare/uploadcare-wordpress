@@ -1,4 +1,4 @@
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useEffect, useRef, useState } from '@wordpress/element';
 import {
 	Button,
@@ -166,8 +166,10 @@ export default function SyncTab( { settings: s, update, meta, toast } ) {
 					<div className="uploadcare-progress__label">
 						<strong>{ pct }%</strong>{ ' ' }
 						{ sprintf(
-							/* translators: 1: synced, 2: total */ __(
+							/* translators: 1: synced, 2: total */ _n(
+								'%1$d of %2$d file on Uploadcare',
 								'%1$d of %2$d files on Uploadcare',
+								media.total,
 								'uploadcare'
 							),
 							done,
@@ -177,11 +179,20 @@ export default function SyncTab( { settings: s, update, meta, toast } ) {
 					<ProgressBar value={ pct } />
 					<div className="uploadcare-progress__meta">
 						{ sprintf(
-							/* translators: 1: pending, 2: errors */ __(
-								'%1$d queued · %2$d errors',
+							/* translators: %d: files waiting to sync */ __(
+								'%d queued',
 								'uploadcare'
 							),
-							queue.pending,
+							queue.pending
+						) }
+						{ ' · ' }
+						{ sprintf(
+							/* translators: %d: files that failed to sync */ _n(
+								'%d error',
+								'%d errors',
+								media.error,
+								'uploadcare'
+							),
 							media.error
 						) }
 					</div>
