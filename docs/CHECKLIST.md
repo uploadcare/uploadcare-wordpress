@@ -43,6 +43,7 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 - Full-size images were capped to a square box, so tall images shrank and reported the wrong width and height; sizes over the CDN's 5000px limit could produce broken URLs
 - Images uploaded straight to Uploadcare only offered "Full Size" in the block editor
 - The Browse files screen said "1 files imported"
+- Installing a plugin zip through Plugins → Upload Plugin synced the temporary zip to Uploadcare, and the sync wrote status rows after WordPress deleted it, so Media sync showed 110%. Fixed; leftover rows are cleaned up once on load
 - Found while building the image editor: AVIF/WebP delivery returned 400 for sizes over 3000px (the CDN allows 5000px only for explicit JPEG), so tall full-size images and large srcset candidates failed in modern browsers
 
 ## First-run experience
@@ -59,6 +60,7 @@ Tick items off as they land. Items marked **(blocker)** must be done before subm
 
 ## Clean up test data
 
+- [ ] Uploadcare sample-project: decide whether to delete the two `uploadcare.zip` copies synced by earlier builds (54e8fa43…, b725bacf…)
 - [ ] Demo site: delete the "Uploadcare test (draft)" post, the half-created "Big_Buck_Bunny_720_10s_2MB" attachment (ID 22), the imported copy (ID 28) and the three picsum test images; turn the debug log back off
 - [ ] Local site: delete the "UC video test" post ("UC render test" only exists on the Docker site)
 - [ ] Uploadcare sample-project: delete the 30 MB synthetic test video (deleting "UC multipart test video" in the Media Library removes it from Uploadcare)
