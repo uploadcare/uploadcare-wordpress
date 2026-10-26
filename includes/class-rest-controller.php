@@ -412,7 +412,8 @@ class REST_Controller {
 			'ok'            => true,
 			'project'       => isset( $project['name'] ) ? $project['name'] : '',
 			'autostore'     => ! empty( $project['autostore_enabled'] ),
-			'cdnHost'       => Settings::detect_cdn_host( $api ) ?: CDN_URL::DEFAULT_HOST,
+			// '' when the host couldn't be verified: the UI then stores nothing and verification retries.
+			'cdnHost'       => Settings::detect_cdn_host( $api ),
 			'projectCdn'    => CDN_URL::default_base_for_key( $pub ),
 			'collaborators' => isset( $project['collaborators'] ) ? count( (array) $project['collaborators'] ) : 0,
 		);

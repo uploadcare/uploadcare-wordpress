@@ -101,12 +101,13 @@ class UpgradeFromV3Test extends Test_Case {
 		$this->assertMatchesRegularExpression( '#^https://[a-z0-9]{10}\.ucarecd\.net$#', Settings::get( 'cdn_host_detected' ) );
 	}
 
-	public function test_unverified_host_falls_back_to_ucarecdn_and_retries_later() {
+	public function test_unverified_fresh_install_uses_the_project_subdomain_and_retries_later() {
+		// Not a 3.x site (those get their host pinned by the migration), and detection fails.
 		Settings::update( array( 'cdn_base' => '', 'cdn_host_detected' => '' ) );
 		$this->route( '#api\.uploadcare\.com/files/#', self::json( array( 'detail' => 'down' ), 500 ) );
 		Settings::ensure_cdn_host();
 		$this->assertSame( '', Settings::get( 'cdn_host_detected' ), 'nothing stored on failure' );
-		$this->assertSame( 'https://ucarecdn.com', Settings::cdn_base() );
+		$this->assertSame( \Uploadcare\WP\CDN_URL::default_base_for_key( 'testpublickey' ), Settings::cdn_base() );
 		$this->assertNotFalse( get_transient( 'uploadcare_cdn_detect_wait' ) );
 	}
 

@@ -47,9 +47,10 @@ export default function ConnectionTab( {
 				secret_key: settings.secret_key,
 			} );
 			setResult( { ok: true, ...res } );
+			// An unverified host is left unset, so the plugin keeps retrying verification.
 			await save( {
 				project_name: res.project,
-				cdn_host_detected: res.cdnHost,
+				...( res.cdnHost ? { cdn_host_detected: res.cdnHost } : {} ),
 			} );
 			toast( __( 'Connected to Uploadcare.', 'uploadcare' ) );
 		} catch ( e ) {
@@ -161,7 +162,16 @@ export default function ConnectionTab( {
 						{ __( 'Connected to project', 'uploadcare' ) }{ ' ' }
 						<strong>{ result.project }</strong>.{ ' ' }
 						{ __( 'CDN:', 'uploadcare' ) }{ ' ' }
-						<code>{ result.cdnHost }</code>
+						<code>{ result.cdnHost || result.projectCdn }</code>
+						{ ! result.cdnHost && (
+							<>
+								{ ' ' }
+								{ __(
+									'(not verified yet; the plugin checks again automatically)',
+									'uploadcare'
+								) }
+							</>
+						) }
 						{ ! result.autostore && (
 							<>
 								{ ' ' }

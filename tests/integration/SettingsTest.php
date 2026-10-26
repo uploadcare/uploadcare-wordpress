@@ -36,9 +36,10 @@ class SettingsTest extends Test_Case {
 		$this->assertSame( 'pubkey', $s['public_key'] );
 	}
 
-	public function test_cdn_base_prefers_custom_then_detected_then_safe_default() {
+	public function test_cdn_base_prefers_custom_then_detected_then_project_subdomain() {
 		Settings::update( array( 'cdn_base' => '', 'cdn_host_detected' => '', 'public_key' => 'demopublickey' ) );
-		$this->assertSame( 'https://ucarecdn.com', Settings::cdn_base(), 'unverified hosts default to ucarecdn.com, which serves older projects' );
+		$this->assertSame( \Uploadcare\WP\CDN_URL::default_base_for_key( 'demopublickey' ), Settings::cdn_base(), 'unverified fresh installs use the project subdomain, which new projects need' );
+		$this->assertMatchesRegularExpression( '#^https://[a-z0-9]{10}\.ucarecd\.net$#', Settings::cdn_base() );
 		Settings::update( array( 'cdn_host_detected' => 'https://1s4oyld5dc.ucarecd.net' ) );
 		$this->assertSame( 'https://1s4oyld5dc.ucarecd.net', Settings::cdn_base() );
 		Settings::update( array( 'cdn_host_detected' => 'https://ucarecdn.com' ) );
@@ -72,5 +73,32 @@ class SettingsTest extends Test_Case {
 		$prop = new \ReflectionProperty( Settings::class, 'cache' );
 		$prop->setAccessible( true );
 		$prop->setValue( null, null );
+	}
+
+	public function test_first_linked_file_verifies_the_host_before_its_urls_are_built() {
+		$sub = \Uploadcare\WP\CDN_URL::default_base_for_key( 'testpublickey' );
+		foreach ( array( 'old project' => array( 404, 'https://ucarecdn.com' ), 'new project' => array( 200, $sub ) ) as $case => list( $sub_status, $expected ) ) {
+			Settings::update( array( 'cdn_base' => '', 'cdn_host_detected' => '', 'secret_key' => '' ) );
+			$this->http_routes = array();
+			$this->route( '#^HEAD ' . preg_quote( $sub, '#' ) . '/#', self::json( '', $sub_status ) );
+			$this->route( '#^HEAD https://ucarecdn\.com/#', self::json( '', 200 ) );
+			$id = $this->make_linked_image();
+			$this->assertSame( $expected, Settings::get( 'cdn_host_detected' ), $case );
+			$this->assertStringStartsWith( $expected . '/', wp_get_attachment_url( $id ), $case );
+		}
+	}
+
+	public function test_unverifiable_host_is_not_stored() {
+		Settings::update( array( 'cdn_base' => '', 'cdn_host_detected' => '' ) );
+		// Both hosts unreachable: nothing stored, so verification retries later.
+		$this->route( '#^HEAD #', self::json( '', 503 ) );
+		$this->make_linked_image();
+		$this->assertSame( '', Settings::get( 'cdn_host_detected' ) );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->route( '#api\.uploadcare\.com/project/#', self::json( array( 'name' => 'p', 'pub_key' => 'testpublickey' ) ) );
+		$this->route( '#api\.uploadcare\.com/files/#', self::json( array( 'detail' => 'down' ), 500 ) );
+		$res = rest_do_request( new \WP_REST_Request( 'POST', '/uploadcare/v1/connection/test' ) )->get_data();
+		$this->assertSame( '', $res['cdnHost'], 'the connection test reports no host instead of guessing one' );
 	}
 }

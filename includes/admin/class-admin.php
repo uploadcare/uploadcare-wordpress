@@ -26,6 +26,8 @@ class Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_action( 'admin_notices', array( $this, 'notices' ) );
 		add_action( 'admin_init', array( $this, 'activation_redirect' ) );
+		// Retry CDN host verification until it succeeds (throttled to hourly after a failure).
+		add_action( 'admin_init', array( Settings::class, 'ensure_cdn_host' ) );
 		add_filter( 'plugin_action_links_' . UPLOADCARE_BASENAME, array( $this, 'action_links' ) );
 	}
 

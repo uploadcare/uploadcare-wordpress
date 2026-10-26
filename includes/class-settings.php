@@ -373,9 +373,40 @@ class Settings {
 		if ( ! empty( $s['cdn_host_detected'] ) ) {
 			return $s['cdn_host_detected'];
 		}
-		// Not verified yet: ucarecdn.com serves every project created before September 2025, so it
-		// is the safe default. Connecting (or ensure_cdn_host()) verifies the real host.
-		return CDN_URL::DEFAULT_HOST;
+		// Not verified yet. Projects created on or after 4 September 2025 can't use ucarecdn.com, so
+		// fall back to the project's own *.ucarecd.net subdomain. Sites migrated from 3.x never get
+		// here: the migration pins the host they used. Older projects whose subdomain doesn't serve
+		// their files are switched to ucarecdn.com by verification, which runs on connect, on admin
+		// page loads until it succeeds, and as soon as the first file is linked.
+		return '' !== $s['public_key'] ? CDN_URL::default_base_for_key( $s['public_key'] ) : CDN_URL::DEFAULT_HOST;
+	}
+
+	/**
+	 * Verify the CDN host from a real file. Needs only the public key, so it also works for sites
+	 * without a secret key, and it runs before any URL for a newly linked file is rendered.
+	 *
+	 * @param string $uuid File UUID.
+	 * @return string Verified host, or '' if neither host serves the file (e.g. network error).
+	 */
+	public static function verify_cdn_host_from_file( $uuid ) {
+		$s = self::get_all();
+		if ( ! empty( $s['cdn_base'] ) || ! empty( $s['cdn_host_detected'] ) || '' === $s['public_key'] || '' === (string) $uuid ) {
+			return '';
+		}
+		foreach ( array( CDN_URL::default_base_for_key( $s['public_key'] ), CDN_URL::DEFAULT_HOST ) as $host ) {
+			$probe = wp_remote_head(
+				$host . '/' . rawurlencode( (string) $uuid ) . '/',
+				array(
+					'timeout'     => 10,
+					'redirection' => 2,
+				)
+			);
+			if ( ! is_wp_error( $probe ) && 200 === (int) wp_remote_retrieve_response_code( $probe ) ) {
+				self::update( array( 'cdn_host_detected' => $host ) );
+				return $host;
+			}
+		}
+		return '';
 	}
 
 	/**
@@ -421,11 +452,19 @@ class Settings {
 	 */
 	public static function ensure_cdn_host() {
 		$s = self::get_all();
-		if ( ! self::is_connected() || ! empty( $s['cdn_base'] ) || ! empty( $s['cdn_host_detected'] ) ) {
+		if ( '' === $s['public_key'] || ! empty( $s['cdn_base'] ) || ! empty( $s['cdn_host_detected'] ) ) {
 			return;
 		}
 		if ( get_transient( 'uploadcare_cdn_detect_wait' ) ) {
 			return; // Last attempt failed recently; don't retry on every request.
+		}
+		if ( ! self::is_connected() ) {
+			// No secret key: verify from a file already in the Media Library, if there is one.
+			$uuid = Attachments::any_uuid();
+			if ( '' !== $uuid && '' === self::verify_cdn_host_from_file( $uuid ) ) {
+				set_transient( 'uploadcare_cdn_detect_wait', 1, HOUR_IN_SECONDS );
+			}
+			return;
 		}
 		$host = self::detect_cdn_host( API_Client::from_settings() );
 		if ( '' === $host ) {

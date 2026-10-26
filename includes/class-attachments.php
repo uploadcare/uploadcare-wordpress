@@ -255,6 +255,8 @@ class Attachments {
 		 * @param array  $info          Normalised file info.
 		 * @param string $source        Source.
 		 */
+		// First file on an unverified site: check which CDN host serves it before any URL is built.
+		Settings::verify_cdn_host_from_file( (string) $info['uuid'] );
 		do_action( 'uploadcare_attachment_linked', $attachment_id, $info, $source );
 		return true;
 	}
@@ -707,6 +709,25 @@ class Attachments {
 			return;
 		}
 		Sync::queue( array( (int) $post_id ), 'auto' );
+	}
+
+	/**
+	 * UUID of any linked attachment, or ''.
+	 *
+	 * @return string
+	 */
+	public static function any_uuid() {
+		$ids = get_posts(
+			array(
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit',
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'meta_key'       => self::META_UUID, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'no_found_rows'  => true,
+			)
+		);
+		return $ids ? self::get_uuid( (int) $ids[0] ) : '';
 	}
 
 	/**

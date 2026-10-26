@@ -125,10 +125,12 @@ function Connect( { settings, update, save, onNext, onBack } ) {
 				public_key: settings.public_key,
 				secret_key: settings.secret_key,
 			} );
+			// An unverified host is left unset, so the plugin keeps retrying verification.
 			await save( {
 				project_name: res.project,
-				cdn_host_detected: res.cdnHost,
+				...( res.cdnHost ? { cdn_host_detected: res.cdnHost } : {} ),
 			} );
+			const host = res.cdnHost || res.projectCdn;
 			// The uploader bundle loaded before the keys existed; point it at the new project.
 			const cfg = window.uploadcareConfig;
 			if ( cfg ) {
@@ -136,10 +138,10 @@ function Connect( { settings, update, save, onNext, onBack } ) {
 				// Same rule as Uploader::cdn_cname(): the uploader swaps a bare ucarecdn.com for the
 				// project subdomain, which older projects don't serve.
 				cfg.uploader.cdnCname =
-					res.cdnHost === 'https://ucarecdn.com'
+					host === 'https://ucarecdn.com'
 						? 'https://ucarecdn.com/'
-						: res.cdnHost;
-				cfg.cdnBase = res.cdnHost;
+						: host;
+				cfg.cdnBase = host;
 				cfg.connected = true;
 			}
 			setProject( res.project );
