@@ -573,7 +573,19 @@ final class CDN_URL {
 		if ( '' !== $filename ) {
 			$url .= rawurlencode( sanitize_file_name( $filename ) );
 		}
-		return $url;
+		return self::$signer ? (string) call_user_func( self::$signer, $url, $this->uuid ) : $url;
+	}
+
+	/** @var callable|null Signs URLs on the signed-delivery domain: fn( $url, $uuid ) => $url. */
+	private static $signer = null;
+
+	/**
+	 * Install (or remove, with null) the URL signer.
+	 *
+	 * @param callable|null $signer Signer.
+	 */
+	public static function set_signer( $signer ) {
+		self::$signer = is_callable( $signer ) ? $signer : null;
 	}
 
 	/** @return string */

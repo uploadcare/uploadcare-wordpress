@@ -692,7 +692,7 @@ class REST_Controller {
 			if ( 'all' !== $type && $type !== $kind ) {
 				continue;
 			}
-			$cdn     = CDN_URL::for( $info['uuid'], Settings::cdn_base() );
+			$cdn     = CDN_URL::for( $info['uuid'], Settings::delivery_base() );
 			$items[] = array(
 				'uuid'       => $info['uuid'],
 				'name'       => $info['original_filename'],
@@ -703,7 +703,7 @@ class REST_Controller {
 				'height'     => $info['height'],
 				'uploaded'   => $info['datetime_uploaded'],
 				'thumb'      => $info['is_image'] ? $cdn->preview( 300, 300 )->format( 'auto' )->quality( 'lighter' )->url() : '',
-				'url'        => CDN_URL::for( $info['uuid'], Settings::cdn_base() )->url( $info['original_filename'] ),
+				'url'        => CDN_URL::for( $info['uuid'], Settings::delivery_base() )->url( $info['original_filename'] ),
 				'attachment' => Attachments::get_id_by_uuid( $info['uuid'] ),
 			);
 		}

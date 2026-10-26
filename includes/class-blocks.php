@@ -293,7 +293,7 @@ class Blocks {
 
 		// Raw UUID (file not in the media library).
 		if ( preg_match( '/^[0-9a-f-]{36}$/i', $uuid ) ) {
-			$cdn = CDN_URL::for( strtolower( $uuid ), Settings::cdn_base() );
+			$cdn = CDN_URL::for( strtolower( $uuid ), Settings::delivery_base() );
 			$cdn->raw( $ops );
 			if ( $width && $height && '' !== $crop ) {
 				$cdn->scale_crop( $width, $height, $crop );

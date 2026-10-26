@@ -323,7 +323,7 @@ class Delivery {
 		if ( '' === $uuid ) {
 			return null;
 		}
-		$cdn = CDN_URL::for( $uuid, Settings::cdn_base() );
+		$cdn = CDN_URL::for( $uuid, Settings::delivery_base() );
 		$ops = $this->attachment_ops( $attachment_id );
 		if ( '' !== $ops ) {
 			$cdn->raw( $ops );
@@ -418,7 +418,7 @@ class Delivery {
 		if ( '' === $uuid ) {
 			return '';
 		}
-		return CDN_URL::for( $uuid, Settings::cdn_base() )->url( $this->filename_for( $attachment_id ) );
+		return CDN_URL::for( $uuid, Settings::delivery_base() )->url( $this->filename_for( $attachment_id ) );
 	}
 
 	/**
@@ -815,7 +815,7 @@ class Delivery {
 	public function resource_hints( $urls, $relation_type ) {
 		if ( 'preconnect' === $relation_type ) {
 			$urls[] = array(
-				'href' => Settings::cdn_base(),
+				'href' => Settings::delivery_base(),
 				'crossorigin',
 			);
 		}
@@ -946,7 +946,7 @@ class Delivery {
 		if ( '' === $uuid ) {
 			return '';
 		}
-		$base   = Settings::cdn_base() . '/' . $uuid . '/gif2video/';
+		$base   = Settings::delivery_base() . '/' . $uuid . '/gif2video/';
 		$width  = (int) $p->get_attribute( 'width' );
 		$height = (int) $p->get_attribute( 'height' );
 		$class  = (string) $p->get_attribute( 'class' );
@@ -964,8 +964,8 @@ class Delivery {
 			$attrs,
 			esc_url( $poster ),
 			esc_attr( $alt ),
-			esc_url( $base . '-/format/webm/-/quality/lighter/' ),
-			esc_url( $base . '-/format/mp4/-/quality/lighter/' )
+			esc_url( Signed_Delivery::sign_url( $base . '-/format/webm/-/quality/lighter/', $uuid ) ),
+			esc_url( Signed_Delivery::sign_url( $base . '-/format/mp4/-/quality/lighter/', $uuid ) )
 		);
 	}
 

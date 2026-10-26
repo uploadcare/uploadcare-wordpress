@@ -360,6 +360,84 @@ export default function DeliveryTab( { settings: s, update, meta } ) {
 					</Notice>
 				) }
 			</Section>
+
+			<Section
+				title={ __( 'Signed delivery', 'uploadcare' ) }
+				description={ __(
+					"Serve files from your project's secure domain with expiring tokens, so links can't be reused after they expire. Find the domain and signing secret in your Uploadcare dashboard under Delivery.",
+					'uploadcare'
+				) }
+			>
+				<ToggleControl
+					__nextHasNoMarginBottom
+					label={ __( 'Signed delivery', 'uploadcare' ) }
+					checked={ !! s.delivery_signed }
+					onChange={ ( v ) => update( { delivery_signed: v } ) }
+				/>
+				{ s.delivery_signed && (
+					<>
+						<Grid>
+							<TextControl
+								__nextHasNoMarginBottom
+								label={ __(
+									'Signed delivery domain',
+									'uploadcare'
+								) }
+								placeholder="https://abc123defg.s.ucarecd.net"
+								value={ s.delivery_signed_domain }
+								onChange={ ( v ) =>
+									update( {
+										delivery_signed_domain: v.trim(),
+									} )
+								}
+							/>
+							<TextControl
+								__nextHasNoMarginBottom
+								label={ __( 'Signing secret', 'uploadcare' ) }
+								type="password"
+								autoComplete="new-password"
+								value={ s.delivery_signed_secret }
+								onChange={ ( v ) =>
+									update( {
+										delivery_signed_secret: v.trim(),
+									} )
+								}
+								help={ __(
+									'The signing secret from the Delivery settings. It is not your API secret key.',
+									'uploadcare'
+								) }
+							/>
+							<TextControl
+								__nextHasNoMarginBottom
+								type="number"
+								min={ 1 }
+								label={ __(
+									'Token lifetime (hours)',
+									'uploadcare'
+								) }
+								value={ Math.round(
+									( s.delivery_signed_ttl || 86400 ) / 3600
+								) }
+								onChange={ ( v ) =>
+									update( {
+										delivery_signed_ttl:
+											Math.max(
+												1,
+												parseInt( v, 10 ) || 24
+											) * 3600,
+									} )
+								}
+							/>
+						</Grid>
+						<Notice status="warning" isDismissible={ false }>
+							{ __(
+								'Page caches serve the tokens that were in the page when it was cached. Set the lifetime longer than your page cache lasts, or visitors may get expired links. Videos play as a signed MP4 instead of adaptive streaming while this is on.',
+								'uploadcare'
+							) }
+						</Notice>
+					</>
+				) }
+			</Section>
 		</>
 	);
 }

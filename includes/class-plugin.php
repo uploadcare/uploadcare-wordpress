@@ -64,6 +64,7 @@ final class Plugin {
 	private function boot() {
 		$this->services['settings']    = new Settings();
 		$this->services['attachments'] = new Attachments();
+		$this->services['signed']      = new Signed_Delivery();
 		$this->services['delivery']    = new Delivery();
 		$this->services['video']       = new Video();
 		$this->services['uploader']    = new Uploader();

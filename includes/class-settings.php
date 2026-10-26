@@ -87,6 +87,10 @@ class Settings {
 			'delivery_custom_ops'        => '',
 			'delivery_exclude'           => '',
 			'delivery_video_cdn'         => true,
+			'delivery_signed'            => false,
+			'delivery_signed_domain'     => '',
+			'delivery_signed_secret'     => '',
+			'delivery_signed_ttl'        => DAY_IN_SECONDS,
 
 			// Video.
 			'video_adaptive'             => true,
@@ -210,7 +214,7 @@ class Settings {
 	 * @return string[]
 	 */
 	public static function secret_keys() {
-		return array( 'secret_key', 'webhook_secret' );
+		return array( 'secret_key', 'webhook_secret', 'delivery_signed_secret' );
 	}
 
 	/**
@@ -259,6 +263,7 @@ class Settings {
 			'delivery_smart_crop',
 			'delivery_responsive',
 			'delivery_gif2video',
+			'delivery_signed',
 			'delivery_rewrite_content',
 			'delivery_rewrite_full_page',
 			'delivery_append_filename',
@@ -306,12 +311,16 @@ class Settings {
 		$out['cdn_base']          = $cdn_base;
 		$out['cdn_host_detected'] = isset( $in['cdn_host_detected'] ) ? untrailingslashit( esc_url_raw( (string) $in['cdn_host_detected'] ) ) : '';
 
-		$out['delivery_format']     = isset( $in['delivery_format'] ) && in_array( $in['delivery_format'], array( 'auto', 'preserve', 'webp', 'jpeg', 'png' ), true ) ? $in['delivery_format'] : 'auto';
-		$out['delivery_quality']    = isset( $in['delivery_quality'] ) && in_array( $in['delivery_quality'], array( 'smart', 'smart_retina', 'normal', 'better', 'best', 'lighter', 'lightest' ), true ) ? $in['delivery_quality'] : 'smart';
-		$out['delivery_strip_meta'] = isset( $in['delivery_strip_meta'] ) && in_array( $in['delivery_strip_meta'], array( 'all', 'sensitive', 'none' ), true ) ? $in['delivery_strip_meta'] : 'all';
-		$out['delivery_lazy_load']  = isset( $in['delivery_lazy_load'] ) && in_array( $in['delivery_lazy_load'], array( 'native', 'lqip', 'off' ), true ) ? $in['delivery_lazy_load'] : 'native';
-		$out['delivery_lqip_blur']  = isset( $in['delivery_lqip_blur'] ) ? max( 0, min( 500, (int) $in['delivery_lqip_blur'] ) ) : 60;
-		$out['delivery_max_width']  = isset( $in['delivery_max_width'] ) ? max( 320, min( 5000, (int) $in['delivery_max_width'] ) ) : 2560;
+		$out['delivery_format']        = isset( $in['delivery_format'] ) && in_array( $in['delivery_format'], array( 'auto', 'preserve', 'webp', 'jpeg', 'png' ), true ) ? $in['delivery_format'] : 'auto';
+		$out['delivery_quality']       = isset( $in['delivery_quality'] ) && in_array( $in['delivery_quality'], array( 'smart', 'smart_retina', 'normal', 'better', 'best', 'lighter', 'lightest' ), true ) ? $in['delivery_quality'] : 'smart';
+		$out['delivery_strip_meta']    = isset( $in['delivery_strip_meta'] ) && in_array( $in['delivery_strip_meta'], array( 'all', 'sensitive', 'none' ), true ) ? $in['delivery_strip_meta'] : 'all';
+		$out['delivery_lazy_load']     = isset( $in['delivery_lazy_load'] ) && in_array( $in['delivery_lazy_load'], array( 'native', 'lqip', 'off' ), true ) ? $in['delivery_lazy_load'] : 'native';
+		$out['delivery_lqip_blur']     = isset( $in['delivery_lqip_blur'] ) ? max( 0, min( 500, (int) $in['delivery_lqip_blur'] ) ) : 60;
+		$out['delivery_max_width']     = isset( $in['delivery_max_width'] ) ? max( 320, min( 5000, (int) $in['delivery_max_width'] ) ) : 2560;
+		$signed_host                   = isset( $in['delivery_signed_domain'] ) ? (string) wp_parse_url( ( preg_match( '#^https?://#', (string) $in['delivery_signed_domain'] ) ? '' : 'https://' ) . trim( (string) $in['delivery_signed_domain'] ), PHP_URL_HOST ) : '';
+		$out['delivery_signed_domain'] = $signed_host && preg_match( '/^[a-z0-9.-]+$/i', $signed_host ) ? 'https://' . strtolower( $signed_host ) : '';
+		$out['delivery_signed_secret'] = isset( $in['delivery_signed_secret'] ) ? strtolower( (string) preg_replace( '/[^0-9a-f]/i', '', (string) $in['delivery_signed_secret'] ) ) : '';
+		$out['delivery_signed_ttl']    = isset( $in['delivery_signed_ttl'] ) ? max( 5 * MINUTE_IN_SECONDS, min( YEAR_IN_SECONDS, (int) $in['delivery_signed_ttl'] ) ) : DAY_IN_SECONDS;
 
 		$widths = isset( $in['delivery_srcset_widths'] ) ? (string) $in['delivery_srcset_widths'] : $d['delivery_srcset_widths'];
 		$widths = array_filter( array_map( 'absint', explode( ',', $widths ) ) );
@@ -379,6 +388,16 @@ class Settings {
 		// their files are switched to ucarecdn.com by verification, which runs on connect, on admin
 		// page loads until it succeeds, and as soon as the first file is linked.
 		return '' !== $s['public_key'] ? CDN_URL::default_base_for_key( $s['public_key'] ) : CDN_URL::DEFAULT_HOST;
+	}
+
+	/**
+	 * Host for front-end delivery URLs: the signed-delivery domain when signed delivery is on,
+	 * otherwise cdn_base(). Uploads, downloads and the uploader keep using cdn_base().
+	 *
+	 * @return string
+	 */
+	public static function delivery_base() {
+		return Signed_Delivery::enabled() ? (string) self::get( 'delivery_signed_domain' ) : self::cdn_base();
 	}
 
 	/**

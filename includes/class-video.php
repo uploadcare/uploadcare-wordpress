@@ -219,6 +219,11 @@ class Video {
 		if ( ! self::is_streamable( $attachment_id ) ) {
 			return '';
 		}
+		if ( Signed_Delivery::enabled() ) {
+			// The player builds HLS URLs from the UUID and can't carry a token to the stream's
+			// segments, so serve the signed MP4 (wp_get_attachment_url) through the native player.
+			return '';
+		}
 		$status = self::hls_status( $attachment_id );
 		if ( 'unknown' === $status ) {
 			self::schedule_probe( $attachment_id );
