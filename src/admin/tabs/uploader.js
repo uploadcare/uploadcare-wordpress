@@ -359,6 +359,16 @@ export default function UploaderTab( { settings: s, update, meta } ) {
 					checked={ s.uploader_metadata }
 					onChange={ ( v ) => update( { uploader_metadata: v } ) }
 				/>
+				<TextControl
+					__nextHasNoMarginBottom
+					label={ __( 'Tags for new uploads', 'uploadcare' ) }
+					value={ s.uploader_tags }
+					onChange={ ( v ) => update( { uploader_tags: v } ) }
+					help={ __(
+						"Comma-separated. {site} becomes this site's host name. Use letters, numbers, dots, hyphens and underscores; Uploadcare stores tags in lowercase.",
+						'uploadcare'
+					) }
+				/>
 			</Section>
 		</>
 	);

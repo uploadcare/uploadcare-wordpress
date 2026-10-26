@@ -62,6 +62,7 @@ class Settings {
 			'uploader_secure_uploads'    => false,
 			'uploader_store'             => 'auto',
 			'uploader_metadata'          => true,
+			'uploader_tags'              => 'wordpress, {site}',
 			'storage_mode'               => 'cdn_and_local',
 			'storage_local_thumbnails'   => false,
 			'cdn_host_detected'          => '',
@@ -319,6 +320,22 @@ class Settings {
 		$out['delivery_max_width']     = isset( $in['delivery_max_width'] ) ? max( 320, min( 5000, (int) $in['delivery_max_width'] ) ) : 2560;
 		$signed_host                   = isset( $in['delivery_signed_domain'] ) ? (string) wp_parse_url( ( preg_match( '#^https?://#', (string) $in['delivery_signed_domain'] ) ? '' : 'https://' ) . trim( (string) $in['delivery_signed_domain'] ), PHP_URL_HOST ) : '';
 		$out['delivery_signed_domain'] = $signed_host && preg_match( '/^[a-z0-9.-]+$/i', $signed_host ) ? 'https://' . strtolower( $signed_host ) : '';
+		$out['uploader_tags']          = isset( $in['uploader_tags'] ) ? implode(
+			', ',
+			array_slice(
+				array_filter(
+					array_map(
+						static function ( $t ) {
+							$t = strtolower( trim( (string) $t ) );
+							return '{site}' === $t || preg_match( '/^[a-z0-9._-]{1,100}$/', $t ) ? $t : '';
+						},
+						explode( ',', (string) $in['uploader_tags'] )
+					)
+				),
+				0,
+				API_Client::MAX_TAGS
+			)
+		) : $d['uploader_tags'];
 		$out['delivery_signed_secret'] = isset( $in['delivery_signed_secret'] ) ? strtolower( (string) preg_replace( '/[^0-9a-f]/i', '', (string) $in['delivery_signed_secret'] ) ) : '';
 		$out['delivery_signed_ttl']    = isset( $in['delivery_signed_ttl'] ) ? max( 5 * MINUTE_IN_SECONDS, min( YEAR_IN_SECONDS, (int) $in['delivery_signed_ttl'] ) ) : DAY_IN_SECONDS;
 
@@ -388,6 +405,17 @@ class Settings {
 		// their files are switched to ucarecdn.com by verification, which runs on connect, on admin
 		// page loads until it succeeds, and as soon as the first file is linked.
 		return '' !== $s['public_key'] ? CDN_URL::default_base_for_key( $s['public_key'] ) : CDN_URL::DEFAULT_HOST;
+	}
+
+	/**
+	 * Tags added to every upload from this site. "{site}" becomes the site's host name.
+	 *
+	 * @return string[]
+	 */
+	public static function upload_tags() {
+		$host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+		$tags = explode( ',', str_replace( '{site}', $host, (string) self::get( 'uploader_tags' ) ) );
+		return API_Client::clean_tags( $tags );
 	}
 
 	/**

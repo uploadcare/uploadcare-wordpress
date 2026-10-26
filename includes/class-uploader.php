@@ -152,6 +152,8 @@ class Uploader {
 			'cdnCname'              => self::cdn_cname( Settings::cdn_base() ),
 			'qualityInsights'       => false,
 			'userAgentIntegration'  => 'WordPress/' . get_bloginfo( 'version' ) . ' UploadcareWP/' . UPLOADCARE_VERSION,
+			// File Uploader 1.32+ tags every upload, so the project can tell which files came from this site.
+			'tags'                  => Settings::upload_tags(),
 		);
 		/**
 		 * Filter the File Uploader config. Keys are camelCase uploader options.

@@ -13,6 +13,7 @@ import {
 	Spinner,
 	Notice,
 	SelectControl,
+	SearchControl,
 	CheckboxControl,
 } from '@wordpress/components';
 import './index.scss';
@@ -36,6 +37,8 @@ function Browse() {
 	const [ loading, setLoading ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ type, setType ] = useState( 'all' );
+	const [ search, setSearch ] = useState( '' );
+	const [ query, setQuery ] = useState( '' );
 	const [ selected, setSelected ] = useState( new Set() );
 	const [ importing, setImporting ] = useState( false );
 	const [ message, setMessage ] = useState( '' );
@@ -49,6 +52,7 @@ function Browse() {
 					path: addQueryArgs( '/uploadcare/v1/files', {
 						next: cursor,
 						type,
+						q: query,
 						limit: 60,
 					} ),
 				} );
@@ -62,8 +66,17 @@ function Browse() {
 				setLoading( false );
 			}
 		},
-		[ type ]
+		[ type, query ]
 	);
+
+	// Search runs on Uploadcare; wait for a pause in typing and for at least 4 characters.
+	useEffect( () => {
+		const t = setTimeout( () => {
+			const q = search.trim();
+			setQuery( q.length >= 4 ? q : '' );
+		}, 400 );
+		return () => clearTimeout( t );
+	}, [ search ] );
 
 	useEffect( () => {
 		setSelected( new Set() );
@@ -154,6 +167,17 @@ function Browse() {
 				) }
 			</p>
 			<div className="uploadcare-browse__toolbar">
+				<SearchControl
+					__nextHasNoMarginBottom
+					label={ __( 'Search files', 'uploadcare' ) }
+					placeholder={ __(
+						'Search by name or metadata (4+ characters)',
+						'uploadcare'
+					) }
+					value={ search }
+					onChange={ setSearch }
+					className="uploadcare-browse__search"
+				/>
 				<SelectControl
 					__nextHasNoMarginBottom
 					label={ __( 'Type', 'uploadcare' ) }

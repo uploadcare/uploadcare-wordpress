@@ -201,6 +201,11 @@ class REST_Controller {
 						'default' => 'all',
 						'enum'    => array( 'all', 'image', 'video', 'document' ),
 					),
+					'q'     => array(
+						'type'              => 'string',
+						'default'           => '',
+						'sanitize_callback' => 'sanitize_text_field',
+					),
 				),
 			)
 		);
@@ -674,17 +679,50 @@ class REST_Controller {
 	 * @return array|WP_Error
 	 */
 	public function list_files( WP_REST_Request $r ) {
-		$api  = API_Client::from_settings();
-		$next = (string) $r['next'];
-		if ( $next && 0 !== strpos( $next, API_Client::REST_BASE . '/files/' ) ) {
+		$api    = API_Client::from_settings();
+		$next   = (string) $r['next'];
+		$type   = (string) $r['type'];
+		$q      = trim( (string) $r['q'] );
+		$search = '' !== $q || 'all' !== $type;
+		if ( $next && ! ( $search ? preg_match( '/^offset:\d+$/', $next ) : 0 === strpos( $next, API_Client::REST_BASE . '/files/' ) ) ) {
 			return new WP_Error( 'uploadcare_bad_cursor', __( 'Invalid pagination cursor.', 'uploadcare' ), array( 'status' => 400 ) );
 		}
-		$res = $next ? $api->list_files_next( $next ) : $api->list_files( array( 'limit' => (int) $r['limit'] ) );
+		if ( $search ) {
+			// Search and type filters run on Uploadcare (POST /files/search/), not by paging through every file.
+			if ( '' !== $q && strlen( $q ) < 4 ) {
+				return new WP_Error( 'uploadcare_query_short', __( 'Type at least 4 characters to search.', 'uploadcare' ), array( 'status' => 400 ) );
+			}
+			$body = array( 'sort' => '' !== $q ? array( 'score', '-datetime_uploaded' ) : array( '-datetime_uploaded' ) );
+			if ( '' !== $q ) {
+				$body['query'] = $q;
+			}
+			if ( 'image' === $type ) {
+				$body['is_image'] = true;
+			} elseif ( 'video' === $type ) {
+				$body['phrase'] = array( 'detected_mime_type' => 'video' );
+			} elseif ( 'document' === $type ) {
+				$body['is_image'] = false;
+			}
+			$offset = min( API_Client::SEARCH_MAX_WINDOW - 1, $next ? (int) substr( $next, 7 ) : 0 );
+			// Search can only page through the first 1000 results, so the last page may be shorter.
+			$limit = min( API_Client::SEARCH_MAX_LIMIT, (int) $r['limit'], API_Client::SEARCH_MAX_WINDOW - $offset );
+			$res   = $api->search_files( $body, $limit, $offset );
+			if ( ! is_wp_error( $res ) ) {
+				$end         = $offset + $limit;
+				$res['next'] = ! empty( $res['next'] ) && $end < API_Client::SEARCH_MAX_WINDOW ? 'offset:' . $end : '';
+			}
+		} else {
+			$res = $next ? $api->list_files_next( $next ) : $api->list_files(
+				array(
+					'limit'    => (int) $r['limit'],
+					'ordering' => '-datetime_uploaded',
+				)
+			);
+		}
 		if ( is_wp_error( $res ) ) {
 			$res->add_data( array( 'status' => 502 ) );
 			return $res;
 		}
-		$type  = (string) $r['type'];
 		$items = array();
 		foreach ( (array) $res['results'] as $f ) {
 			$info = Attachments::normalize_file_info( $f );

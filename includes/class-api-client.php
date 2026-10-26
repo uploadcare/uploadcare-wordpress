@@ -94,6 +94,98 @@ final class API_Client {
 	}
 
 	/**
+	 * POST /files/search/ — search by text, metadata, tags, type, date or size.
+	 *
+	 * @param array  $body    Search conditions (at least one), e.g. {query, is_image, tags, sort}.
+	 *                        A text `query` needs at least 4 characters.
+	 * @param int    $limit   1–100.
+	 * @param int    $offset  offset + limit may not exceed 1000.
+	 * @param string $include_data 'appdata' or ''.
+	 * @return array|WP_Error {results, total, next, previous, per_page}.
+	 */
+	public function search_files( array $body, $limit = 20, $offset = 0, $include_data = '' ) {
+		$limit  = max( 1, min( self::SEARCH_MAX_LIMIT, (int) $limit ) );
+		$offset = max( 0, min( self::SEARCH_MAX_WINDOW - $limit, (int) $offset ) );
+		$query  = array(
+			'limit'  => $limit,
+			'offset' => $offset,
+		);
+		if ( 'appdata' === $include_data ) {
+			$query['include'] = 'appdata';
+		}
+		return $this->request( 'POST', '/files/search/', $query, $body );
+	}
+
+	/** Search page size limit, and how far into the results search can page (offset + limit). */
+	const SEARCH_MAX_LIMIT  = 100;
+	const SEARCH_MAX_WINDOW = 1000;
+
+	/**
+	 * GET /files/{uuid}/tags/
+	 *
+	 * @param string $uuid UUID.
+	 * @return string[]|WP_Error
+	 */
+	public function get_tags( $uuid ) {
+		$res = $this->request( 'GET', '/files/' . $this->uuid( $uuid ) . '/tags/' );
+		return is_wp_error( $res ) ? $res : array_values( (array) ( isset( $res['tags'] ) ? $res['tags'] : array() ) );
+	}
+
+	/**
+	 * PUT /files/{uuid}/tags/ — replace every tag (an empty list clears them).
+	 *
+	 * @param string   $uuid UUID.
+	 * @param string[] $tags Tags.
+	 * @return array|WP_Error {tags, added, deleted}
+	 */
+	public function replace_tags( $uuid, array $tags ) {
+		return $this->request( 'PUT', '/files/' . $this->uuid( $uuid ) . '/tags/', array(), array( 'tags' => self::clean_tags( $tags ) ) );
+	}
+
+	/**
+	 * PATCH /files/{uuid}/tags/ — delete, then add.
+	 *
+	 * @param string   $uuid   UUID.
+	 * @param string[] $add    Tags to add.
+	 * @param string[] $delete Tags to remove.
+	 * @return array|WP_Error {tags, added, deleted}
+	 */
+	public function update_tags( $uuid, array $add = array(), array $delete = array() ) {
+		return $this->request(
+			'PATCH',
+			'/files/' . $this->uuid( $uuid ) . '/tags/',
+			array(),
+			array(
+				'add'    => self::clean_tags( $add ),
+				'delete' => self::clean_tags( $delete ),
+			)
+		);
+	}
+
+	/** Tag limits from the API. */
+	const MAX_TAGS       = 50;
+	const MAX_TAG_LENGTH = 100;
+
+	/**
+	 * Normalise tags the way the API stores them: lowercase, trimmed, only A-Z a-z 0-9 - _ .,
+	 * at most 100 characters, no duplicates, at most 50.
+	 *
+	 * @param array $tags Tags.
+	 * @return string[]
+	 */
+	public static function clean_tags( array $tags ) {
+		$out = array();
+		foreach ( $tags as $tag ) {
+			$tag = strtolower( trim( (string) $tag ) );
+			if ( '' === $tag || ! preg_match( '/^[a-z0-9._-]+$/', $tag ) || strlen( $tag ) > self::MAX_TAG_LENGTH ) {
+				continue;
+			}
+			$out[ $tag ] = $tag;
+		}
+		return array_slice( array_values( $out ), 0, self::MAX_TAGS );
+	}
+
+	/**
 	 * Follow a `next` URL from list_files().
 	 *
 	 * @param string $next_url Absolute URL.
@@ -629,6 +721,10 @@ final class API_Client {
 			foreach ( $args['metadata'] as $k => $v ) {
 				$fields[ 'metadata[' . preg_replace( '/[^A-Za-z0-9_\-]/', '', $k ) . ']' ] = (string) $v;
 			}
+		}
+		$tags = self::clean_tags( isset( $args['tags'] ) ? (array) $args['tags'] : Settings::upload_tags() );
+		if ( $tags ) {
+			$fields['tags'] = implode( ',', $tags );
 		}
 		return $fields;
 	}
