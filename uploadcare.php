@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Uploadcare
  * Plugin URI:        https://uploadcare.com/docs/integrations/wordpress/
- * Description:       Modern file uploader, media library sync and image CDN with on-the-fly optimization and transformations, powered by Uploadcare.
+ * Description:       The complete infrastructure behind every file on your WordPress site: upload, store, transform and deliver media from one plugin.
  * Version:           4.0.0
  * Requires at least: 6.4
  * Requires PHP:      7.4

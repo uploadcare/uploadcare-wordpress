@@ -20,6 +20,7 @@
 *.zip
 /.DS_Store
 /.claude
+/.wordpress-org
 /phpunit.xml.dist
 /phpunit-unit.xml.dist
 /dist

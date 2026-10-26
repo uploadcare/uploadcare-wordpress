@@ -8,11 +8,11 @@ Stable tag: 4.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Modern file uploader, two-way media library sync, and an image CDN with AVIF/WebP, smart cropping and responsive images.
+The complete infrastructure behind every file on your WordPress site: upload, store, transform and deliver media from one plugin.
 
 == Description ==
 
-Uploadcare for WordPress replaces slow, heavy media handling with a modern upload experience and a global image CDN.
+Uploadcare is the complete infrastructure behind every file on your WordPress site. Upload, store, transform and deliver media from one plugin, all wired up and ready to ship.
 
 **Upload from anywhere.** The Uploadcare File Uploader lets you and your authors add files from a device, a link, the camera, Google Drive, Google Photos, Dropbox, OneDrive, Box and more. It handles files of any size with resumable multipart uploads, and includes a built-in image editor for cropping, rotation and filters.
 
@@ -43,7 +43,10 @@ Uploadcare for WordPress replaces slow, heavy media handling with a modern uploa
 * Import from your Uploadcare project into the Media Library
 * Storage modes: Uploadcare plus local copy, or Uploadcare only, with one-click restore
 * Per-file "serve from WordPress" switch, exclusion patterns and per-file CDN transformations
-* Signed uploads, signed REST requests and signature-verified webhooks
+* Signed uploads with short-lived tokens, signed REST requests and signature-verified webhooks
+* Optional signed delivery URLs with expiring tokens
+* Tags on every upload, and search across your Uploadcare project when importing files
+* Remove background from any image, saved as a new image
 * Site Health checks, WP-CLI commands and a debug log
 * Automatic migration from version 3 of this plugin
 
@@ -98,11 +101,11 @@ Yes: `wp uploadcare status`, `sync`, `import`, `offload`, `restore`, `unlink`, `
 
 == Screenshots ==
 
-1. The File Uploader in the media modal.
-2. Image delivery settings.
-3. Media sync with progress.
-4. Uploadcare transformations on the Image block.
-5. Import files from your Uploadcare project.
+1. Upload from your device, a link, the camera or cloud storage with the Uploadcare File Uploader.
+2. Image delivery settings: automatic AVIF/WebP, smart quality and responsive sizes.
+3. Sync your existing media library to Uploadcare in the background.
+4. Uploadcare transformations and the Edit button on the Image block.
+5. Crop, rotate, tune and filter images with the Uploadcare image editor.
 
 == Changelog ==
 
@@ -115,6 +118,9 @@ Yes: `wp uploadcare status`, `sync`, `import`, `offload`, `restore`, `unlink`, `
 * New: Background media library sync, import, offload and restore.
 * New: Uploadcare Image block and transformations panel for the Image block.
 * New: Uploadcare image editor in the Media Library (site-wide edits) and the Image block toolbar (per-post edits).
+* New: Signed uploads use short-lived JWT tokens; optional signed delivery URLs.
+* New: Upload tags, project search in Browse files, and Remove background.
+* Infected files are detected from virus scan results in file.info_updated webhooks.
 * New: Webhooks, Site Health checks, WP-CLI commands.
 * Migrates settings and attachments from version 3 automatically.
 
