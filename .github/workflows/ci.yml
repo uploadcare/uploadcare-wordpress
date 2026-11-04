@@ -98,6 +98,15 @@ jobs:
           coverage: none
           tools: composer:v2, wp-cli
           extensions: mysqli, gd, zip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      # Blocks register from build/, so the tests need the built plugin.
+      - name: Build
+        run: |
+          npm ci
+          npm run build
       - run: composer install --no-interaction --no-progress
       - name: Match the WordPress test library to the WordPress version
         if: matrix.phpunit_lib != ''
